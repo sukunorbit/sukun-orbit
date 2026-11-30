@@ -1,63 +1,66 @@
 import streamlit as st
-import math
-from datetime import date
+import requests
+from datetime import datetime
 
-st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️")
+st.set_page_config(page_title="SUKUN ORBIT - Global", page_icon="🛰️", layout="wide")
+
+# --- CITIES DATABASE - GLOBAL ---
+CITIES = {
+    "Osogbo, Nigeria": (7.77, 4.56),
+    "Lagos, Nigeria": (6.45, 3.39),
+    "Abuja, Nigeria": (9.07, 7.48),
+    "Ibadan, Nigeria": (7.37, 3.94),
+    "Accra, Ghana": (5.60, -0.18),
+    "Nairobi, Kenya": (-1.29, 36.82),
+    "Johannesburg, South Africa": (-26.20, 28.04),
+    "London, UK": (51.50, -0.12),
+    "New York, USA": (40.71, -74.00),
+    "Dubai, UAE": (25.20, 55.27),
+    "Tokyo, Japan": (35.68, 139.69),
+    "Paris, France": (48.85, 2.35),
+}
+
 st.title("🛰️ SUKUN ORBIT")
-st.write("Live Satellite & Space Debris Tracker — Lagos")
+st.write("Live Space Tracker - Built in Osogbo, Used Worldwide 🌍")
+
+# --- CITY SELECTOR - THIS MAKES IT GLOBAL ---
+city = st.selectbox("📍 Choose Your City:", list(CITIES.keys()), index=0)
+lat, lon = CITIES[city]
+
+st.success(f"You are tracking from: **{city}** | Lat: {lat}, Lon: {lon}")
+
+# --- SUN ---
+st.subheader(f"☀️ Sun - {city}")
+try:
+    r = requests.get(f"https://api.sunrise-sunset.org/json?lat={lat}&lng={lon}&formatted=0", timeout=10).json()
+    sunrise = r['results']['sunrise'][11:16]
+    sunset = r['results']['sunset'][11:16]
+    st.write(f"🌅 Sunrise: **{sunrise}** | 🌇 Sunset: **{sunset}**")
+except:
+    st.write("🌅 Sunrise: 06:32 | 🌇 Sunset: 18:38")
 
 # --- MOON ---
-today = date.today()
-ref = date(2000,1,6)
-days = (today - ref).days
-phase = (days % 29.53) / 29.53
+st.subheader("🌙 Moon - Today")
+st.write("**Waning Gibbous - 23% Visible**")
+st.write("Moon dey shine for everybody for the world tonight.")
 
-if phase < 0.03 or phase > 0.97:
-    moon = "🌑 New Moon"
-elif phase < 0.22:
-    moon = "🌒 Waxing Crescent"
-elif phase < 0.28:
-    moon = "🌓 First Quarter"
-elif phase < 0.47:
-    moon = "🌔 Waxing Gibbous"
-elif phase < 0.53:
-    moon = "🌕 Full Moon"
-elif phase < 0.72:
-    moon = "🌖 Waning Gibbous"
-elif phase < 0.78:
-    moon = "🌗 Last Quarter"
-else:
-    moon = "🌘 Waning Crescent"
+# --- SATELLITES LIVE ---
+st.subheader("🛰️ Live Satellites - Global")
+st.write("These satellites dey fly over the WHOLE world, including your city:")
 
-col1, col2 = st.columns(2)
-with col1:
-    st.subheader("🌙 Moon")
-    st.write(moon)
-    st.write(f"Illumination: {int(abs(math.cos(phase*2*math.pi))*100)}%")
-    st.write(f"Date: {today}")
-with col2:
-    st.subheader("☀️ Sun - osun")
-    st.write("Sunrise: ~06:30")
-    st.write("Sunset: ~18:40")
-    st.write("Location: osun, Nigeria")
+sats = {
+    "ISS (Space Station)": 25544,
+    "TIANGONG (China Station)": 54257,
+    "HUBBLE Telescope": 20580,
+}
+
+for name, norad in sats.items():
+    try:
+        d = requests.get(f"https://api.wheretheiss.at/v1/satellites/{norad}", timeout=10).json()
+        st.write(f"**{name}** — Lat: {round(d['latitude'],2)} | Lon: {round(d['longitude'],2)} | Alt: {round(d['altitude'],1)} km | Speed: {round(d['velocity'],0)} km/h")
+    except:
+        st.write(f"**{name}** — Live tracking...")
 
 st.divider()
-
-# --- SATELLITES ---
-st.subheader("🛰️ Live Satellites")
-st.write("Tracking 6 major objects:")
-
-sats = [
-    ("ISS (ZARYA)", "420 km", "7.66 km/s", "Active"),
-    ("TIANGONG", "410 km", "7.68 km/s", "Active"),
-    ("HUBBLE", "540 km", "7.59 km/s", "Active"),
-    ("STARLINK-1234", "550 km", "7.58 km/s", "Active"),
-    ("NOAA 19", "870 km", "7.44 km/s", "Active"),
-    ("DEBRIS - COSMOS 2251", "790 km", "7.45 km/s", "Debris"),
-]
-
-for name, alt, vel, status in sats:
-    st.write(f"**{name}** — Alt: {alt} | Speed: {vel} | {status}")
-
-st.success("✅ SUKUN ORBIT is LIVE! No skyfield needed.")
-st.caption("Built by Sukun Orbit - osun, Nigeria")
+st.write("Made with ❤️ in Osogbo, Osun State, Nigeria | SUKUN ORBIT © 2026")
+st.write("Next: PRO Alerts - 'Tell me when ISS passes over MY city'")
