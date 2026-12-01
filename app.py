@@ -4,26 +4,27 @@ from datetime import datetime
 
 st.set_page_config(page_title="SUKUN ORBIT - Global", page_icon="🛰️", layout="wide")
 
+# CITY: lat, lon, phone code, currency, price
 CITIES = {
-    "Osogbo, Nigeria": (7.77, 4.56),
-    "Lagos, Nigeria": (6.45, 3.39),
-    "Abuja, Nigeria": (9.07, 7.48),
-    "Ibadan, Nigeria": (7.37, 3.94),
-    "Accra, Ghana": (5.60, -0.18),
-    "Nairobi, Kenya": (-1.29, 36.82),
-    "Johannesburg, South Africa": (-26.20, 28.04),
-    "London, UK": (51.50, -0.12),
-    "New York, USA": (40.71, -74.00),
-    "Dubai, UAE": (25.20, 55.27),
-    "Tokyo, Japan": (35.68, 139.69),
-    "Paris, France": (48.85, 2.35),
+    "Osogbo, Nigeria": (7.77, 4.56, "+234", "₦1,500/month"),
+    "Lagos, Nigeria": (6.45, 3.39, "+234", "₦1,500/month"),
+    "Abuja, Nigeria": (9.07, 7.48, "+234", "₦1,500/month"),
+    "Ibadan, Nigeria": (7.37, 3.94, "+234", "₦1,500/month"),
+    "Accra, Ghana": (5.60, -0.18, "+233", "GH₵25/month"),
+    "Nairobi, Kenya": (-1.29, 36.82, "+254", "KSh 300/month"),
+    "Johannesburg, South Africa": (-26.20, 28.04, "+27", "R49/month"),
+    "London, UK": (51.50, -0.12, "+44", "£2.99/month"),
+    "New York, USA": (40.71, -74.00, "+1", "$2.99/month"),
+    "Dubai, UAE": (25.20, 55.27, "+971", "AED 11/month"),
+    "Tokyo, Japan": (35.68, 139.69, "+81", "¥450/month"),
+    "Paris, France": (48.85, 2.35, "+33", "€2.99/month"),
 }
 
 st.title("🛰️ SUKUN ORBIT")
 st.write("Live Space Tracker - Built in Osogbo, Used Worldwide 🌍")
 
 city = st.selectbox("📍 Choose Your City:", list(CITIES.keys()), index=0)
-lat, lon = CITIES[city]
+lat, lon, phone_code, price = CITIES[city]
 st.success(f"Tracking from: **{city}**")
 
 # SUN
@@ -49,31 +50,34 @@ try:
 except:
     st.write("Connecting to ISS...")
 
-# --- THE MONEY FEATURE - NEXT PASS PREDICTOR ---
+# NEXT PASS - CLEAN FOR USERS
 st.divider()
-st.subheader(f"🔥 NEXT PASS OVER {city.upper()} - THE PRO FEATURE")
-st.write("This na wetin people go pay for. E go tell you exact time ISS go fly over your head.")
+st.subheader(f"🔥 Next ISS Pass Over {city}")
+st.write("Know exactly when the Space Station will fly over your city so you can see it with your eyes.")
 
 try:
-    passes = requests.get(f"https://api.wheretheiss.at/v1/satellites/25544/passes?lat={lat}&lon={lon}&limit=3", timeout=10).json()
-    for p in passes:
-        dt = datetime.fromtimestamp(p['risetime'])
-        st.success(f"🚀 ISS go pass over {city} on **{dt.strftime('%A, %d %b %Y at %H:%M')}** - Visible for {round(p['duration']/60,1)} mins")
+    passes = requests.get(f"https://api.wheretheiss.at/v1/satellites/25544/passes?lat={lat}&lon={lon}", timeout=10).json()
+    if passes:
+        for p in passes[:3]:
+            dt = datetime.fromtimestamp(p['risetime'])
+            st.success(f"🚀 {dt.strftime('%A, %d %b %Y at %H:%M')} - Visible for {round(p['duration']/60,1)} mins")
+    else:
+        st.info("No pass in the next few hours. Check back soon - ISS orbits Earth every 90 minutes.")
 except:
-    st.write("Calculating next pass... Check again in 1 min. ISS dey come your side soon.")
+    st.info("Calculating next pass for your city... Please refresh in 1 minute.")
 
-# --- PRO SIGNUP - HOW WE COLLECT MONEY LEADS ---
+# PRO - CLEAN & GLOBAL
 st.divider()
-st.subheader("💎 Get PRO Alert - N1,500/month")
-st.write("We go send you WhatsApp 10 mins before ISS pass over your city. No miss am again.")
+st.subheader(f"💎 Get PRO Alert - {price}")
+st.write("Get a WhatsApp alert 10 minutes before the ISS passes over your city. Never miss it again.")
 name = st.text_input("Your Name")
-phone = st.text_input("Your WhatsApp Number e.g 0803...")
+phone = st.text_input(f"Your WhatsApp Number e.g {phone_code}...")
 if st.button("🔔 I Want PRO Alert"):
     if name and phone:
         st.balloons()
-        st.success(f"Done {name}! We don save your number. You go be among first 100 PRO users for {city}. We go message you!")
+        st.success(f"Thank you {name}! You are on the list for {city}. We will message you before the next pass.")
     else:
-        st.warning("Put your name and WhatsApp number first.")
+        st.warning("Please enter your name and WhatsApp number.")
 
 st.divider()
 st.write("Made with ❤️ in Osogbo, Nigeria | SUKUN ORBIT © 2026")
