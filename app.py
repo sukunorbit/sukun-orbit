@@ -106,7 +106,7 @@ if page == "Real Map":
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
     <style>
-      #map {{ height: 620px; width: 100%; border-radius: 12px; }}
+      #map {{ height: 620px; width: 100%; border-radius: 12px; background: #ddd; }}
       #place-box {{ background: #eef6ff; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 15px; font-weight: 600; }}
       .leaflet-control-zoom a {{ width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 24px !important; }}
       .zoom-btn {{ padding: 12px 16px; background: #1A3A6B; color: white; border: none; border-radius: 8px; font-size: 16px; margin: 4px; }}
@@ -124,16 +124,16 @@ if page == "Real Map":
     <script>
     var homeLat = {lat_c};
     var homeLon = {lon_c};
-    var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true, maxZoom: 22 }}).setView([homeLat, homeLon], 12);
-    var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 22, maxNativeZoom: 19}}).addTo(map);
-    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 22, maxNativeZoom: 19}});
-    var labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 22, maxNativeZoom: 19}});
-    var transport = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 22, maxNativeZoom: 19}});
-    var satWithLabels = L.layerGroup([sat, labels, transport]);
-    L.control.layers({{"Street - Shows City Names": street, "Satellite - Real Houses": satWithLabels}}).addTo(map);
+    var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true, maxZoom: 20 }}).setView([homeLat, homeLon], 12);
+    var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 20, maxNativeZoom: 19}}).addTo(map);
+    var sat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={{x}}&y={{y}}&z={{z}}', {{maxZoom: 20, maxNativeZoom: 20}});
+    var satLabels = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={{x}}&y={{y}}&z={{z}}', {{maxZoom: 20, maxNativeZoom: 20}});
+    L.control.layers({{"Street - Shows City Names": street, "Satellite - Real Houses": satLabels}}).addTo(map);
     var drawn = new L.FeatureGroup(); map.addLayer(drawn);
     var drawControl = new L.Control.Draw({{edit:{{featureGroup: drawn}}, draw:{{polygon:true, polyline:true, rectangle:true, circle:true, marker:true}}}});
     map.addControl(drawControl);
+    setTimeout(function(){{ map.invalidateSize(); }}, 500);
+    setTimeout(function(){{ map.invalidateSize(); }}, 1500);
     map.on(L.Draw.Event.CREATED, function(e) {{
         var layer = e.layer;
         drawn.addLayer(layer);
