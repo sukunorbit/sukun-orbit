@@ -20,13 +20,11 @@ CITIES = {
     "Accra, Ghana": (5.60, -0.18, "GH₵25"),
     "Nairobi, Kenya": (-1.29, 36.82, "KSh 300"),
     "Johannesburg, South Africa": (-26.20, 28.04, "R49"),
-    "Cairo, Egypt": (30.04, 31.23, "EGP 120"),
     "London, UK": (51.50, -0.12, "£2.99"),
     "New York, USA": (40.71, -74.00, "$2.99"),
     "Dubai, UAE": (25.20, 55.27, "AED 11"),
 }
 
-# ===== LOGIN / SIGNUP =====
 if st.session_state.user is None and not st.session_state.is_guest:
     st.title("🛰️ SUKUN ORBIT")
     st.write("Track the Space Station. Explore Satellite Maps. Measure Land.")
@@ -42,7 +40,6 @@ if st.session_state.user is None and not st.session_state.is_guest:
         if name and email and code == "1234":
             st.session_state.user = name
             st.session_state.user_city = city
-            st.session_state.user_email = email
             st.rerun()
         elif code != "1234":
             st.error("Code is incorrect. For testing, use 1234.")
@@ -52,10 +49,8 @@ if st.session_state.user is None and not st.session_state.is_guest:
         st.session_state.is_guest = True
         st.session_state.user_city = "Osogbo, Nigeria"
         st.rerun()
-    st.caption("By continuing, you agree to our Terms and Privacy Policy.")
     st.stop()
 
-# ===== TOP BAR =====
 is_member = st.session_state.user is not None
 user_city = st.session_state.get("user_city", "Osogbo, Nigeria")
 lat_c, lon_c, price_c = CITIES.get(user_city, (7.77, 4.56, "₦1,500"))
@@ -70,7 +65,6 @@ else:
     st.session_state.page = menu
 page = st.session_state.page
 
-# ===== DASHBOARD =====
 if page == "Dashboard":
     st.header("Welcome to Your Dashboard")
     st.write("Your space tracking starts here.")
@@ -78,9 +72,7 @@ if page == "Dashboard":
     st.metric("ISS Altitude", "420 km")
     st.write(f"Saved Places: {len(st.session_state.saved)}")
     st.write(f"Your City: {user_city}")
-    st.write("Tip: Go to Real Map to explore satellite imagery and measure land.")
 
-# ===== ISS TRACKER =====
 if page == "ISS Tracker":
     st.header(f"ISS Tracker - {user_city}")
     try:
@@ -91,22 +83,12 @@ if page == "ISS Tracker":
         try:
             r = requests.get(f"https://api.sunrise-sunset.org/json?lat={lat_c}&lng={lon_c}&formatted=0", timeout=10).json()
             st.write(f"Sunrise: {r['results']['sunrise'][11:16]} | Sunset: {r['results']['sunset'][11:16]}")
-            st.write("Best viewing time is 30 minutes after sunset.")
         except:
             pass
-        try:
-            passes = requests.get(f"https://api.wheretheiss.at/v1/satellites/25544/passes?lat={lat_c}&lon={lon_c}", timeout=10).json()
-            if passes:
-                for p in passes[:2]:
-                    dt = datetime.fromtimestamp(p['risetime'])
-                    st.success(f"Next Pass: {dt.strftime('%A, %d %B at %H:%M')} - Duration {round(p['duration']/60,1)} minutes")
-        except:
-            st.info("Calculating the next pass for your city...")
     except:
         st.write("Connecting to the live satellite feed...")
     st.info("How to see the ISS: Wait until after sunset. Look towards the West. A bright star moving steadily without blinking is the ISS.")
 
-# ===== REAL MAP - FULL SCREEN, GENERAL FOR ALL USERS =====
 if page == "Real Map":
     if not is_member:
         st.error("This feature is for registered members.")
@@ -115,10 +97,8 @@ if page == "Real Map":
             st.session_state.user = None
             st.rerun()
         st.stop()
-
     st.header("Real Map")
     st.write("Use the layer control on the top right to switch between Street and Satellite. Use the draw tools on the left to measure.")
-
     map_html = f"""
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
@@ -142,11 +122,11 @@ if page == "Real Map":
     var homeLat = {lat_c};
     var homeLon = {lon_c};
     var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true }}).setView([homeLat, homeLon], 12);
-        var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
-    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19});
-    var labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19});
-    var transportLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19});
-    var satWithLabels = L.layerGroup([sat, labels, transportLabels]);
+    var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 19}}).addTo(map);
+    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19}});
+    var labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19}});
+    var transport = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19}});
+    var satWithLabels = L.layerGroup([sat, labels, transport]);
     L.control.layers({{"Street - Shows City Names": street, "Satellite - Real Houses": satWithLabels}}).addTo(map);
     var drawn = new L.FeatureGroup(); map.addLayer(drawn);
     var drawControl = new L.Control.Draw({{edit:{{featureGroup: drawn}}, draw:{{polygon:true, polyline:true, rectangle:true, circle:true, marker:true}}}});
@@ -161,7 +141,7 @@ if page == "Real Map":
           map.flyTo([la, lo], 16, {{duration:1.2}});
           L.marker([la, lo]).addTo(map).bindPopup('You are here').openPopup();
         }}, function(){{ alert('Please allow location permission to find you.'); }});
-      }} else {{ alert('Your device does not support location.'); }}
+      }}
     }}
     function doSearch(q){{
       fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{{
@@ -174,7 +154,6 @@ if page == "Real Map":
     </script>
     """
     components.html(map_html, height=780)
-
     st.subheader("Save This Place")
     s_name = st.text_input("Name (e.g. My Farm, My House)")
     s_note = st.text_input("Note (e.g. 600 sqm)")
@@ -185,7 +164,6 @@ if page == "Real Map":
         else:
             st.warning("Please enter a name.")
 
-# ===== MY SAVED =====
 if page == "My Saved":
     st.header("My Saved Places")
     if not st.session_state.saved:
@@ -194,28 +172,20 @@ if page == "My Saved":
         for s in st.session_state.saved:
             st.write(f"**{s['name']}** - {s['note']} | {s['city']}")
 
-# ===== DEBRIS =====
 if page == "Debris Tracker":
     st.header("Space Debris Tracker - Coming Soon")
     st.write("Russia is delivering a space debris tracking system to Nigeria. SUKUN ORBIT will provide simple alerts when debris passes over Nigeria.")
-    st.write("Features coming soon:")
-    st.write("• Alerts when debris passes over your city")
-    st.write("• Tracking of NigeriaSat-X")
-    st.write("• Re-entry warnings")
     if st.button("Notify Me When It Launches"):
         st.success("You have been added to the notification list.")
 
-# ===== PRO =====
 if page == "PRO":
     st.header("SUKUN ORBIT PRO")
     st.write(f"Price for {user_city}: {price_c} per month")
     st.write("• WhatsApp alert 10 minutes before the ISS passes")
     st.write("• Unlimited measurements")
     st.write("• Unlimited saved places")
-    st.write("• Priority debris alerts")
-    st.write("• Cancel at any time")
     if st.button("Upgrade to PRO"):
-        st.success("Thank you. Our team will contact you to complete your PRO activation.")
+        st.success("Thank you. Our team will contact you.")
 
 st.write("---")
 st.write("SUKUN ORBIT © 2026 | Made in Osogbo, Nigeria")
