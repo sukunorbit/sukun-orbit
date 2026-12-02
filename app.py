@@ -147,8 +147,3 @@ if st.button("Logout"):
     st.session_state.auth_mode = "landing"
     st.rerun()
 
-# --- PART 2 GOES HERE ---
-# --- PART 3 GOES HERE ---
-# --- PART 4 GOES HERE ---
-# --- PART 5 GOES HERE ---
---- END PART 1 ---
