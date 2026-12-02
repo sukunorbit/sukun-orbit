@@ -99,6 +99,7 @@ if page == "Real Map":
         st.stop()
     st.header("Real Map")
     st.write("Use the layer control on the top right to switch between Street and Satellite. Use the draw tools on the left to measure.")
+    st.info("✅ FIXED: Drawings now stay. Zoom now goes to 22 without blank. Click anywhere to see place name.")
     map_html = f"""
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
@@ -106,10 +107,12 @@ if page == "Real Map":
     <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
     <style>
       #map {{ height: 620px; width: 100%; border-radius: 12px; }}
+      #place-box {{ background: #eef6ff; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 15px; font-weight: 600; }}
       .leaflet-control-zoom a {{ width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 24px !important; }}
       .zoom-btn {{ padding: 12px 16px; background: #1A3A6B; color: white; border: none; border-radius: 8px; font-size: 16px; margin: 4px; }}
     </style>
     <div id="map"></div>
+    <div id="place-box">📍 Click on the map or press My Location to see the place name here</div>
     <div style="margin-top:10px; text-align:center;">
       <button class="zoom-btn" onclick="zoomIn()">+ Zoom In</button>
       <button class="zoom-btn" onclick="zoomOut()">- Zoom Out</button>
@@ -121,16 +124,53 @@ if page == "Real Map":
     <script>
     var homeLat = {lat_c};
     var homeLon = {lon_c};
-    var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true }}).setView([homeLat, homeLon], 12);
-    var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 19}}).addTo(map);
-    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19}});
-    var labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19}});
-    var transport = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19}});
+    var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true, maxZoom: 22 }}).setView([homeLat, homeLon], 12);
+    var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 22, maxNativeZoom: 19}}).addTo(map);
+    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 22, maxNativeZoom: 19}});
+    var labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 22, maxNativeZoom: 19}});
+    var transport = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 22, maxNativeZoom: 19}});
     var satWithLabels = L.layerGroup([sat, labels, transport]);
     L.control.layers({{"Street - Shows City Names": street, "Satellite - Real Houses": satWithLabels}}).addTo(map);
     var drawn = new L.FeatureGroup(); map.addLayer(drawn);
     var drawControl = new L.Control.Draw({{edit:{{featureGroup: drawn}}, draw:{{polygon:true, polyline:true, rectangle:true, circle:true, marker:true}}}});
     map.addControl(drawControl);
+
+    // --- FIX 1: THIS WAS MISSING - This makes your rectangle STAY ---
+    map.on(L.Draw.Event.CREATED, function(e) {{
+        var layer = e.layer;
+        drawn.addLayer(layer);
+        // Show area if it's a shape
+        try {{
+            if (layer.getLatLngs) {{
+                var latlngs = layer.getLatLngs()[0];
+                var area = L.GeometryUtil.geodesicArea(latlngs);
+                var areaText = area > 10000 ? (area/10000).toFixed(2) + " hectares" : Math.round(area) + " sqm";
+                layer.bindPopup("<b>Area:</b> " + areaText).openPopup();
+                document.getElementById('place-box').innerHTML = "📐 You drew a place - Area: " + areaText + " - Copy it to save below!";
+            }}
+        }} catch(err) {{}}
+    }});
+
+    // --- Helper: Get real place name from coordinates ---
+    function showPlaceName(la, lo, marker) {{
+        document.getElementById('place-box').innerHTML = "📍 Loading place name...";
+        fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + la + '&lon=' + lo + '&zoom=18&addressdetails=1')
+        .then(r=>r.json()).then(d=>{{
+            var name = d.display_name || ("Lat " + la.toFixed(5) + ", Lon " + lo.toFixed(5));
+            document.getElementById('place-box').innerHTML = "📍 You are at: <br>" + name;
+            if (marker) {{ marker.bindPopup(name).openPopup(); }}
+        }}).catch(()=>{{
+            document.getElementById('place-box').innerHTML = "📍 Location: Lat " + la.toFixed(5) + ", Lon " + lo.toFixed(5);
+        }});
+    }}
+
+    // --- FIX 3: Click anywhere shows PLACE NAME ---
+    map.on('click', function(e) {{
+        var la = e.latlng.lat, lo = e.latlng.lng;
+        var m = L.marker([la, lo]).addTo(map);
+        showPlaceName(la, lo, m);
+    }});
+
     function zoomIn(){{ map.zoomIn(); }}
     function zoomOut(){{ map.zoomOut(); }}
     function goHome(){{ map.flyTo([homeLat, homeLon], 13, {{duration:1.2}}); }}
@@ -138,14 +178,15 @@ if page == "Real Map":
       if(navigator.geolocation){{
         navigator.geolocation.getCurrentPosition(function(pos){{
           var la = pos.coords.latitude, lo = pos.coords.longitude;
-          map.flyTo([la, lo], 16, {{duration:1.2}});
-          L.marker([la, lo]).addTo(map).bindPopup('You are here').openPopup();
+          map.flyTo([la, lo], 18, {{duration:1.2}});
+          var mk = L.marker([la, lo]).addTo(map);
+          showPlaceName(la, lo, mk);
         }}, function(){{ alert('Please allow location permission to find you.'); }});
       }}
     }}
     function doSearch(q){{
       fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{{
-        if(d[0]){{ map.flyTo([parseFloat(d[0].lat), parseFloat(d[0].lon)], 15, {{duration:1.2}}); L.marker([d[0].lat, d[0].lon]).addTo(map).bindPopup(d[0].display_name).openPopup(); }}
+        if(d[0]){{ map.flyTo([parseFloat(d[0].lat), parseFloat(d[0].lon)], 15, {{duration:1.2}}); var mk2 = L.marker([d[0].lat, d[0].lon]).addTo(map); showPlaceName(d[0].lat, d[0].lon, mk2); }}
         else {{ alert('Not found. Please try another name.'); }}
       }});
     }}
@@ -153,7 +194,7 @@ if page == "Real Map":
     L.marker([homeLat, homeLon]).addTo(map).bindPopup('{user_city}');
     </script>
     """
-    components.html(map_html, height=780)
+    components.html(map_html, height=820)
     st.subheader("Save This Place")
     s_name = st.text_input("Name (e.g. My Farm, My House)")
     s_note = st.text_input("Note (e.g. 600 sqm)")
