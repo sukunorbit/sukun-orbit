@@ -11,6 +11,7 @@ if "is_guest" not in st.session_state: st.session_state.is_guest = False
 if "page" not in st.session_state: st.session_state.page = "Dashboard"
 if "saved" not in st.session_state: st.session_state.saved = []
 if "discover_place" not in st.session_state: st.session_state.discover_place = None
+if "route_to" not in st.session_state: st.session_state.route_to = None
 
 CITIES = {
     "Osogbo, Nigeria": (7.77, 4.56, "₦1,500"),
@@ -27,10 +28,8 @@ CITIES = {
     "Dubai, UAE": (25.20, 55.27, "AED 11"),
 }
 
-# Places most people don't know - for DISCOVER
 HIDDEN_PLACES = [
     {"name": "Erin Ijesha Waterfall, Osun State", "lat": 7.60, "lon": 4.90, "desc": "A beautiful 7-step waterfall only 1 hour from Osogbo. Most people in Osogbo have never visited it!"},
-    {"name": "Olumirin Waterfall, Erin Ijesha", "lat": 7.61, "lon": 4.91, "desc": "Another name for Erin Ijesha. Perfect for picnic and photos."},
     {"name": "Osun Sacred Grove, Osogbo", "lat": 7.76, "lon": 4.55, "desc": "UNESCO World Heritage Site in your own city! Many Osogbo people have never entered it."},
     {"name": "Idanre Hills, Ondo State", "lat": 7.10, "lon": 5.10, "desc": "660 steps up a mountain with an ancient town on top. 2 hours from Osogbo."},
     {"name": "Lekki Conservation Centre, Lagos", "lat": 6.44, "lon": 3.54, "desc": "Longest canopy walkway in Africa. 401 metres above the forest!"},
@@ -39,16 +38,16 @@ HIDDEN_PLACES = [
     {"name": "Lake Retba - Pink Lake, Senegal", "lat": 14.84, "lon": -17.23, "desc": "A lake that is actually PINK! Because of special salt. In Africa!"},
     {"name": "Mount Kilimanjaro, Tanzania", "lat": -3.07, "lon": 37.35, "desc": "Highest mountain in Africa. You can see snow on it even though it's in Africa!"},
     {"name": "Victoria Falls, Zambia", "lat": -17.92, "lon": 25.85, "desc": "The biggest waterfall in the world. Twice as big as Niagara Falls."},
-    {"name": "Pyramids of Giza, Egypt", "lat": 29.97, "lon": 31.13, "desc": "Built 4,500 years ago. Still standing. Older than anything in Nigeria."},
-    {"name": "Santorini, Greece", "lat": 36.39, "lon": 25.46, "desc": "White houses on a cliff above blue sea. One of the most photographed places on Earth."},
+    {"name": "Pyramids of Giza, Egypt", "lat": 29.97, "lon": 31.13, "desc": "Built 4,500 years ago. Still standing."},
+    {"name": "Santorini, Greece", "lat": 36.39, "lon": 25.46, "desc": "White houses on a cliff above blue sea."},
     {"name": "Machu Picchu, Peru", "lat": -13.16, "lon": -72.54, "desc": "A lost city in the clouds, built by the Incas 600 years ago."},
     {"name": "Great Wall of China", "lat": 40.43, "lon": 116.57, "desc": "21,000 km long. You can see it from space!"},
-    {"name": "Petra, Jordan", "lat": 30.32, "lon": 35.44, "desc": "A whole city carved inside red rock. Hidden in the desert for 1000 years."},
-    {"name": "Antelope Canyon, USA", "lat": 36.95, "lon": -111.44, "desc": "A canyon that looks like flowing orange waves. No one built it - water did."},
-    {"name": "Ha Long Bay, Vietnam", "lat": 20.91, "lon": 107.18, "desc": "1,600 islands rising from green water. Like a movie set."},
-    {"name": "Salar de Uyuni, Bolivia", "lat": -20.13, "lon": -67.49, "desc": "The world's biggest salt flat. When it rains, it becomes a giant mirror for the sky."},
-    {"name": "Bora Bora, French Polynesia", "lat": -16.50, "lon": -151.74, "desc": "Houses on stilts over turquoise water. People say it's the most beautiful island on Earth."},
-    {"name": "Aurora Borealis, Iceland", "lat": 64.96, "lon": -19.02, "desc": "Green lights dancing in the night sky. Nature's own light show."},
+    {"name": "Petra, Jordan", "lat": 30.32, "lon": 35.44, "desc": "A whole city carved inside red rock."},
+    {"name": "Antelope Canyon, USA", "lat": 36.95, "lon": -111.44, "desc": "A canyon that looks like flowing orange waves."},
+    {"name": "Ha Long Bay, Vietnam", "lat": 20.91, "lon": 107.18, "desc": "1,600 islands rising from green water."},
+    {"name": "Salar de Uyuni, Bolivia", "lat": -20.13, "lon": -67.49, "desc": "The world's biggest salt flat. Becomes a giant mirror."},
+    {"name": "Bora Bora, French Polynesia", "lat": -16.50, "lon": -151.74, "desc": "Houses on stilts over turquoise water."},
+    {"name": "Aurora Borealis, Iceland", "lat": 64.96, "lon": -19.02, "desc": "Green lights dancing in the night sky."},
 ]
 
 if st.session_state.user is None and not st.session_state.is_guest:
@@ -82,10 +81,16 @@ user_city = st.session_state.get("user_city", "Osogbo, Nigeria")
 lat_c, lon_c, price_c = CITIES.get(user_city, (7.77, 4.56, "₦1,500"))
 
 st.write(f"Hello, **{st.session_state.user if st.session_state.user else 'Guest'}** | {user_city}")
-menu = st.selectbox("Menu", ["Dashboard","ISS Tracker","Real Map","Discover","My Saved","Debris Tracker","PRO","Logout"], label_visibility="collapsed")
+
+# --- FIX 1: Menu now remembers the page ---
+MENU_OPTIONS = ["Dashboard","ISS Tracker","Real Map","Discover","My Saved","Debris Tracker","PRO","Logout"]
+current_idx = MENU_OPTIONS.index(st.session_state.page) if st.session_state.page in MENU_OPTIONS else 0
+menu = st.selectbox("Menu", MENU_OPTIONS, index=current_idx, label_visibility="collapsed")
 if menu == "Logout":
     st.session_state.user = None
     st.session_state.is_guest = False
+    st.session_state.discover_place = None
+    st.session_state.route_to = None
     st.rerun()
 else:
     st.session_state.page = menu
@@ -128,14 +133,27 @@ if page == "Real Map":
         st.stop()
     st.header("Real Map")
     st.write("Draw your land to measure it. Click anywhere to see the place name.")
-    st.write("Use the layer control on the top right to switch between Street and Satellite. Use the draw tools on the left to measure.")
-    # If coming from Discover, center on that place
     show_lat, show_lon, show_zoom = lat_c, lon_c, 12
-    if st.session_state.discover_place:
+    dest_lat, dest_lon, dest_name = None, None, ""
+    if st.session_state.route_to:
+        dest_lat = st.session_state.route_to["lat"]
+        dest_lon = st.session_state.route_to["lon"]
+        dest_name = st.session_state.route_to["name"]
+        show_lat, show_lon, show_zoom = dest_lat, dest_lon, 10
+        st.success(f"🧭 Route: {user_city} → {dest_name}")
+        st.info("Blue line = Road to follow. Stay inside SUKUN ORBIT - no Google Maps.")
+        if st.button("Clear Route"):
+            st.session_state.route_to = None
+            st.session_state.discover_place = None
+            st.rerun()
+    elif st.session_state.discover_place:
         show_lat = st.session_state.discover_place["lat"]
         show_lon = st.session_state.discover_place["lon"]
         show_zoom = 14
         st.success(f"Showing: {st.session_state.discover_place['name']}")
+    # JS values for route - 0 means no route
+    js_dest_lat = dest_lat if dest_lat is not None else 0
+    js_dest_lon = dest_lon if dest_lon is not None else 0
     map_html = f"""
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
@@ -144,12 +162,14 @@ if page == "Real Map":
     <style>
       #map {{ height: 620px; width: 100%; border-radius: 12px; background: #ddd; }}
       #place-box {{ background: #eef6ff; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 15px; font-weight: 600; }}
+      #route-box {{ background: #e6ffe6; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 15px; font-weight: 600; display: none; }}
       .leaflet-control-zoom a {{ width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 24px !important; }}
       .zoom-btn {{ padding: 12px 16px; background: #1A3A6B; color: white; border: none; border-radius: 8px; font-size: 16px; margin: 4px; }}
     </style>
     <input id="search" placeholder="🔍 Search any place in the world... e.g. Osun State University" style="width:100%; padding:14px; margin-bottom:10px; border:2px solid #1A3A6B; border-radius:8px; font-size:16px;">
     <div id="map"></div>
     <div id="place-box">📍 Click on the map or press My Location to see the place name here</div>
+    <div id="route-box"></div>
     <div style="margin-top:10px; text-align:center;">
       <button class="zoom-btn" onclick="zoomIn()">+ Zoom In</button>
       <button class="zoom-btn" onclick="zoomOut()">- Zoom Out</button>
@@ -160,6 +180,10 @@ if page == "Real Map":
     <script>
     var homeLat = {show_lat};
     var homeLon = {show_lon};
+    var startLat = {lat_c};
+    var startLon = {lon_c};
+    var destLat = {js_dest_lat};
+    var destLon = {js_dest_lon};
     var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true, maxZoom: 20 }}).setView([homeLat, homeLon], {show_zoom});
     var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 20, maxNativeZoom: 19}}).addTo(map);
     var satLabels = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={{x}}&y={{y}}&z={{z}}', {{maxZoom: 20, maxNativeZoom: 20}});
@@ -169,6 +193,35 @@ if page == "Real Map":
     map.addControl(drawControl);
     setTimeout(function(){{ map.invalidateSize(); }}, 500);
     setTimeout(function(){{ map.invalidateSize(); }}, 1500);
+
+    // --- FIX 2: DIRECTIONS INSIDE APP - Blue line, no Google ---
+    if (destLat !== 0) {{
+        var startMarker = L.marker([startLat, startLon]).addTo(map).bindPopup('Start: {user_city}');
+        var destMarker = L.marker([destLat, destLon]).addTo(map).bindPopup('Destination');
+        document.getElementById('route-box').style.display = 'block';
+        document.getElementById('route-box').innerHTML = '🧭 Loading route inside SUKUN ORBIT...';
+        fetch('https://router.project-osrm.org/route/v1/driving/' + startLon + ',' + startLat + ';' + destLon + ',' + destLat + '?overview=full&geometries=geojson')
+        .then(r=>r.json()).then(data=>{{
+            if (data.routes && data.routes[0]) {{
+                var coords = data.routes[0].geometry.coordinates.map(c=>[c[1], c[0]]);
+                L.polyline(coords, {{color: 'blue', weight: 5}}).addTo(map);
+                map.fitBounds(L.polyline(coords).getBounds());
+                var distKm = (data.routes[0].distance/1000).toFixed(1);
+                var mins = Math.round(data.routes[0].duration/60);
+                var hrs = mins >= 60 ? Math.floor(mins/60) + 'h ' + (mins%60) + 'm' : mins + ' mins';
+                document.getElementById('route-box').innerHTML = '🧭 SUKUN ORBIT Route: ' + distKm + ' km • About ' + hrs + ' by road • Blue line = follow this road';
+            }} else {{
+                var straight = L.polyline([[startLat, startLon],[destLat, destLon]], {{color: 'blue', weight: 4, dashArray: '10,10'}}).addTo(map);
+                map.fitBounds(straight.getBounds());
+                document.getElementById('route-box').innerHTML = '🧭 No road found (maybe too far / across sea). Dashed blue line shows straight direction.';
+            }}
+        }}).catch(()=>{{
+            var straight2 = L.polyline([[startLat, startLon],[destLat, destLon]], {{color: 'blue', weight: 4, dashArray: '10,10'}}).addTo(map);
+            map.fitBounds(straight2.getBounds());
+            document.getElementById('route-box').innerHTML = '🧭 Showing straight direction (road data not available).';
+        }});
+    }}
+
     map.on(L.Draw.Event.CREATED, function(e) {{
         var layer = e.layer;
         drawn.addLayer(layer);
@@ -234,11 +287,12 @@ if page == "Real Map":
 
 if page == "Discover":
     st.header("✨ Discover - Places You Don't Know")
-    st.write(f"You are in **{user_city}**. There are amazing places near you and around the world you have never seen. Let SUKUN ORBIT show you.")
+    st.write(f"You are in **{user_city}**. There are amazing places near you and around the world you have never seen.")
     st.write("---")
     st.subheader("🎲 Surprise Me - I Want To See Something New")
     if st.button("🎲 SURPRISE ME!", type="primary"):
         st.session_state.discover_place = random.choice(HIDDEN_PLACES)
+        st.session_state.route_to = None
         st.rerun()
     if st.session_state.discover_place:
         p = st.session_state.discover_place
@@ -248,13 +302,16 @@ if page == "Discover":
         c1, c2 = st.columns(2)
         with c1:
             if st.button("🗺️ View On My Map"):
+                st.session_state.route_to = None
                 st.session_state.page = "Real Map"
                 st.rerun()
         with c2:
-            st.link_button("🧭 Get Directions", f"https://www.google.com/maps/dir/?api=1&destination={p['lat']},{p['lon']}")
+            if st.button("🧭 Get Directions Inside App"):
+                st.session_state.route_to = p
+                st.session_state.page = "Real Map"
+                st.rerun()
     st.write("---")
     st.subheader("📍 Near Me - What Is Around My City?")
-    st.write("Find hospitals, schools, markets near you that you didn't know.")
     cat = st.selectbox("What do you want to find near you?", ["Hospital", "School", "Market", "Fuel Station", "Church", "Mosque", "Restaurant"])
     if st.button("Search Near Me"):
         try:
@@ -264,7 +321,11 @@ if page == "Discover":
                 for item in r:
                     st.write(f"**{item['display_name'].split(',')[0]}**")
                     st.write(f"📍 {item['display_name']}")
-                    st.link_button(f"🧭 Directions to {item['display_name'].split(',')[0]}", f"https://www.google.com/maps/dir/?api=1&destination={item['lat']},{item['lon']}")
+                    if st.button(f"🧭 Directions Inside App to {item['display_name'].split(',')[0]}", key=item['display_name']):
+                        st.session_state.route_to = {"name": item['display_name'].split(',')[0], "lat": float(item['lat']), "lon": float(item['lon'])}
+                        st.session_state.discover_place = None
+                        st.session_state.page = "Real Map"
+                        st.rerun()
                     st.write("---")
             else:
                 st.info("No results found. Try another category.")
@@ -277,6 +338,7 @@ if page == "Discover":
             st.write(p['desc'])
             if st.button(f"View {p['name']}", key=p['name']):
                 st.session_state.discover_place = p
+                st.session_state.route_to = None
                 st.rerun()
 
 if page == "My Saved":
@@ -285,22 +347,4 @@ if page == "My Saved":
         st.info("You have not saved any places yet.")
     else:
         for s in st.session_state.saved:
-            st.write(f"**{s['name']}** - {s['note']} | {s['city']}")
-
-if page == "Debris Tracker":
-    st.header("Space Debris Tracker - Coming Soon")
-    st.write("Russia is delivering a space debris tracking system to Nigeria. SUKUN ORBIT will provide simple alerts when debris passes over Nigeria.")
-    if st.button("Notify Me When It Launches"):
-        st.success("You have been added to the notification list.")
-
-if page == "PRO":
-    st.header("SUKUN ORBIT PRO")
-    st.write(f"Price for {user_city}: {price_c} per month")
-    st.write("• WhatsApp alert 10 minutes before the ISS passes")
-    st.write("• Unlimited measurements")
-    st.write("• Unlimited saved places")
-    if st.button("Upgrade to PRO"):
-        st.success("Thank you. Our team will contact you.")
-
-st.write("---")
-st.write("SUKUN ORBIT © 2026 | Made in Osogbo, Nigeria")
+            st.write(f"**{s['na
