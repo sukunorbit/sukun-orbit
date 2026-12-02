@@ -2,7 +2,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 import requests
 import random
-from datetime import datetime
 
 st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️", layout="wide")
 
@@ -34,9 +33,9 @@ HIDDEN_PLACES = [
     {"name": "Idanre Hills, Ondo State", "lat": 7.10, "lon": 5.10, "desc": "660 steps up a mountain with an ancient town on top. 2 hours from Osogbo."},
     {"name": "Lekki Conservation Centre, Lagos", "lat": 6.44, "lon": 3.54, "desc": "Longest canopy walkway in Africa. 401 metres above the forest!"},
     {"name": "Zuma Rock, Abuja", "lat": 9.12, "lon": 7.68, "desc": "A giant rock with a face on it. You can see it from the road to Abuja."},
-    {"name": "Kainji Lake National Park", "lat": 9.80, "lon": 4.60, "desc": "Lions, elephants and hippos in Nigeria! Most Nigerians don't know this park exists."},
+    {"name": "Kainji Lake National Park", "lat": 9.80, "lon": 4.60, "desc": "Lions, elephants and hippos in Nigeria! Most Nigerians dont know this park exists."},
     {"name": "Lake Retba - Pink Lake, Senegal", "lat": 14.84, "lon": -17.23, "desc": "A lake that is actually PINK! Because of special salt. In Africa!"},
-    {"name": "Mount Kilimanjaro, Tanzania", "lat": -3.07, "lon": 37.35, "desc": "Highest mountain in Africa. You can see snow on it even though it's in Africa!"},
+    {"name": "Mount Kilimanjaro, Tanzania", "lat": -3.07, "lon": 37.35, "desc": "Highest mountain in Africa. You can see snow on it even though it is in Africa!"},
     {"name": "Victoria Falls, Zambia", "lat": -17.92, "lon": 25.85, "desc": "The biggest waterfall in the world. Twice as big as Niagara Falls."},
     {"name": "Pyramids of Giza, Egypt", "lat": 29.97, "lon": 31.13, "desc": "Built 4,500 years ago. Still standing."},
     {"name": "Santorini, Greece", "lat": 36.39, "lon": 25.46, "desc": "White houses on a cliff above blue sea."},
@@ -45,13 +44,13 @@ HIDDEN_PLACES = [
     {"name": "Petra, Jordan", "lat": 30.32, "lon": 35.44, "desc": "A whole city carved inside red rock."},
     {"name": "Antelope Canyon, USA", "lat": 36.95, "lon": -111.44, "desc": "A canyon that looks like flowing orange waves."},
     {"name": "Ha Long Bay, Vietnam", "lat": 20.91, "lon": 107.18, "desc": "1,600 islands rising from green water."},
-    {"name": "Salar de Uyuni, Bolivia", "lat": -20.13, "lon": -67.49, "desc": "The world's biggest salt flat. Becomes a giant mirror."},
+    {"name": "Salar de Uyuni, Bolivia", "lat": -20.13, "lon": -67.49, "desc": "The worlds biggest salt flat. Becomes a giant mirror."},
     {"name": "Bora Bora, French Polynesia", "lat": -16.50, "lon": -151.74, "desc": "Houses on stilts over turquoise water."},
     {"name": "Aurora Borealis, Iceland", "lat": 64.96, "lon": -19.02, "desc": "Green lights dancing in the night sky."},
 ]
 
 if st.session_state.user is None and not st.session_state.is_guest:
-    st.title("🛰️ SUKUN ORBIT")
+    st.title("SUKUN ORBIT")
     st.write("Track the Space Station. Explore Satellite Maps. Measure Land.")
     st.write("---")
     st.subheader("Create Your Free Account")
@@ -80,9 +79,8 @@ is_member = st.session_state.user is not None
 user_city = st.session_state.get("user_city", "Osogbo, Nigeria")
 lat_c, lon_c, price_c = CITIES.get(user_city, (7.77, 4.56, "₦1,500"))
 
-st.write(f"Hello, **{st.session_state.user if st.session_state.user else 'Guest'}** | {user_city}")
+st.write("Hello, " + str(st.session_state.user if st.session_state.user else "Guest") + " | " + user_city)
 
-# --- FIX 1: Menu now remembers the page ---
 MENU_OPTIONS = ["Dashboard","ISS Tracker","Real Map","Discover","My Saved","Debris Tracker","PRO","Logout"]
 current_idx = MENU_OPTIONS.index(st.session_state.page) if st.session_state.page in MENU_OPTIONS else 0
 menu = st.selectbox("Menu", MENU_OPTIONS, index=current_idx, label_visibility="collapsed")
@@ -101,22 +99,22 @@ if page == "Dashboard":
     st.write("Your space tracking starts here.")
     st.metric("ISS Speed", "27,600 km/h")
     st.metric("ISS Altitude", "420 km")
-    st.write(f"Saved Places: {len(st.session_state.saved)}")
-    st.write(f"Your City: {user_city}")
-    if st.button("🎲 Discover a Place You Don't Know"):
+    st.write("Saved Places: " + str(len(st.session_state.saved)))
+    st.write("Your City: " + user_city)
+    if st.button("Discover a Place You Dont Know"):
         st.session_state.page = "Discover"
         st.rerun()
 
 if page == "ISS Tracker":
-    st.header(f"ISS Tracker - {user_city}")
+    st.header("ISS Tracker - " + user_city)
     try:
         d = requests.get("https://api.wheretheiss.at/v1/satellites/25544", timeout=10).json()
-        st.metric("Speed", f"{round(d['velocity'],0)} km/h")
-        st.metric("Altitude", f"{round(d['altitude'],1)} km")
-        st.write(f"The ISS is currently over Latitude {round(d['latitude'],2)}, Longitude {round(d['longitude'],2)}.")
+        st.metric("Speed", str(round(d["velocity"],0)) + " km/h")
+        st.metric("Altitude", str(round(d["altitude"],1)) + " km")
+        st.write("The ISS is currently over Latitude " + str(round(d["latitude"],2)) + ", Longitude " + str(round(d["longitude"],2)) + ".")
         try:
-            r = requests.get(f"https://api.sunrise-sunset.org/json?lat={lat_c}&lng={lon_c}&formatted=0", timeout=10).json()
-            st.write(f"Sunrise: {r['results']['sunrise'][11:16]} | Sunset: {r['results']['sunset'][11:16]}")
+            r = requests.get("https://api.sunrise-sunset.org/json?lat=" + str(lat_c) + "&lng=" + str(lon_c) + "&formatted=0", timeout=10).json()
+            st.write("Sunrise: " + r["results"]["sunrise"][11:16] + " | Sunset: " + r["results"]["sunset"][11:16])
         except:
             pass
     except:
@@ -140,7 +138,7 @@ if page == "Real Map":
         dest_lon = st.session_state.route_to["lon"]
         dest_name = st.session_state.route_to["name"]
         show_lat, show_lon, show_zoom = dest_lat, dest_lon, 10
-        st.success(f"🧭 Route: {user_city} → {dest_name}")
+        st.success("Route: " + user_city + " to " + dest_name)
         st.info("Blue line = Road to follow. Stay inside SUKUN ORBIT - no Google Maps.")
         if st.button("Clear Route"):
             st.session_state.route_to = None
@@ -150,8 +148,7 @@ if page == "Real Map":
         show_lat = st.session_state.discover_place["lat"]
         show_lon = st.session_state.discover_place["lon"]
         show_zoom = 14
-        st.success(f"Showing: {st.session_state.discover_place['name']}")
-    # JS values for route - 0 means no route
+        st.success("Showing: " + st.session_state.discover_place["name"])
     js_dest_lat = dest_lat if dest_lat is not None else 0
     js_dest_lon = dest_lon if dest_lon is not None else 0
     map_html = f"""
@@ -166,9 +163,9 @@ if page == "Real Map":
       .leaflet-control-zoom a {{ width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 24px !important; }}
       .zoom-btn {{ padding: 12px 16px; background: #1A3A6B; color: white; border: none; border-radius: 8px; font-size: 16px; margin: 4px; }}
     </style>
-    <input id="search" placeholder="🔍 Search any place in the world... e.g. Osun State University" style="width:100%; padding:14px; margin-bottom:10px; border:2px solid #1A3A6B; border-radius:8px; font-size:16px;">
+    <input id="search" placeholder="Search any place in the world..." style="width:100%; padding:14px; margin-bottom:10px; border:2px solid #1A3A6B; border-radius:8px; font-size:16px;">
     <div id="map"></div>
-    <div id="place-box">📍 Click on the map or press My Location to see the place name here</div>
+    <div id="place-box">Click on the map or press My Location to see the place name here</div>
     <div id="route-box"></div>
     <div style="margin-top:10px; text-align:center;">
       <button class="zoom-btn" onclick="zoomIn()">+ Zoom In</button>
@@ -193,13 +190,11 @@ if page == "Real Map":
     map.addControl(drawControl);
     setTimeout(function(){{ map.invalidateSize(); }}, 500);
     setTimeout(function(){{ map.invalidateSize(); }}, 1500);
-
-    // --- FIX 2: DIRECTIONS INSIDE APP - Blue line, no Google ---
     if (destLat !== 0) {{
         var startMarker = L.marker([startLat, startLon]).addTo(map).bindPopup('Start: {user_city}');
         var destMarker = L.marker([destLat, destLon]).addTo(map).bindPopup('Destination');
         document.getElementById('route-box').style.display = 'block';
-        document.getElementById('route-box').innerHTML = '🧭 Loading route inside SUKUN ORBIT...';
+        document.getElementById('route-box').innerHTML = 'Loading route inside SUKUN ORBIT...';
         fetch('https://router.project-osrm.org/route/v1/driving/' + startLon + ',' + startLat + ';' + destLon + ',' + destLat + '?overview=full&geometries=geojson')
         .then(r=>r.json()).then(data=>{{
             if (data.routes && data.routes[0]) {{
@@ -209,19 +204,18 @@ if page == "Real Map":
                 var distKm = (data.routes[0].distance/1000).toFixed(1);
                 var mins = Math.round(data.routes[0].duration/60);
                 var hrs = mins >= 60 ? Math.floor(mins/60) + 'h ' + (mins%60) + 'm' : mins + ' mins';
-                document.getElementById('route-box').innerHTML = '🧭 SUKUN ORBIT Route: ' + distKm + ' km • About ' + hrs + ' by road • Blue line = follow this road';
+                document.getElementById('route-box').innerHTML = 'SUKUN ORBIT Route: ' + distKm + ' km, About ' + hrs + ' by road, Blue line = follow this road';
             }} else {{
                 var straight = L.polyline([[startLat, startLon],[destLat, destLon]], {{color: 'blue', weight: 4, dashArray: '10,10'}}).addTo(map);
                 map.fitBounds(straight.getBounds());
-                document.getElementById('route-box').innerHTML = '🧭 No road found (maybe too far / across sea). Dashed blue line shows straight direction.';
+                document.getElementById('route-box').innerHTML = 'No road found (maybe too far / across sea). Dashed blue line shows straight direction.';
             }}
         }}).catch(()=>{{
             var straight2 = L.polyline([[startLat, startLon],[destLat, destLon]], {{color: 'blue', weight: 4, dashArray: '10,10'}}).addTo(map);
             map.fitBounds(straight2.getBounds());
-            document.getElementById('route-box').innerHTML = '🧭 Showing straight direction (road data not available).';
+            document.getElementById('route-box').innerHTML = 'Showing straight direction (road data not available).';
         }});
     }}
-
     map.on(L.Draw.Event.CREATED, function(e) {{
         var layer = e.layer;
         drawn.addLayer(layer);
@@ -231,19 +225,19 @@ if page == "Real Map":
                 var area = L.GeometryUtil.geodesicArea(latlngs);
                 var areaText = area > 10000 ? (area/10000).toFixed(2) + " hectares" : Math.round(area) + " sqm";
                 layer.bindPopup("<b>Area:</b> " + areaText).openPopup();
-                document.getElementById('place-box').innerHTML = "📐 You drew a place - Area: " + areaText + " - Copy it to save below!";
+                document.getElementById('place-box').innerHTML = "You drew a place - Area: " + areaText + " - Copy it to save below!";
             }}
         }} catch(err) {{}}
     }});
     function showPlaceName(la, lo, marker) {{
-        document.getElementById('place-box').innerHTML = "📍 Loading place name...";
+        document.getElementById('place-box').innerHTML = "Loading place name...";
         fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + la + '&lon=' + lo + '&zoom=18&addressdetails=1')
         .then(r=>r.json()).then(d=>{{
             var name = d.display_name || ("Lat " + la.toFixed(5) + ", Lon " + lo.toFixed(5));
-            document.getElementById('place-box').innerHTML = "📍 You are at: <br>" + name;
+            document.getElementById('place-box').innerHTML = "You are at: <br>" + name;
             if (marker) {{ marker.bindPopup(name).openPopup(); }}
         }}).catch(()=>{{
-            document.getElementById('place-box').innerHTML = "📍 Location: Lat " + la.toFixed(5) + ", Lon " + lo.toFixed(5);
+            document.getElementById('place-box').innerHTML = "Location: Lat " + la.toFixed(5) + ", Lon " + lo.toFixed(5);
         }});
     }}
     map.on('click', function(e) {{
@@ -281,48 +275,49 @@ if page == "Real Map":
     if st.button("Save"):
         if s_name:
             st.session_state.saved.append({"name": s_name, "note": s_note, "city": user_city})
-            st.success(f"{s_name} saved.")
+            st.success(s_name + " saved.")
         else:
             st.warning("Please enter a name.")
 
 if page == "Discover":
-    st.header("✨ Discover - Places You Don't Know")
-    st.write(f"You are in **{user_city}**. There are amazing places near you and around the world you have never seen.")
+    st.header("Discover - Places You Dont Know")
+    st.write("You are in " + user_city + ". There are amazing places near you and around the world you have never seen.")
     st.write("---")
-    st.subheader("🎲 Surprise Me - I Want To See Something New")
-    if st.button("🎲 SURPRISE ME!", type="primary"):
+    st.subheader("Surprise Me - I Want To See Something New")
+    if st.button("SURPRISE ME!"):
         st.session_state.discover_place = random.choice(HIDDEN_PLACES)
         st.session_state.route_to = None
         st.rerun()
     if st.session_state.discover_place:
         p = st.session_state.discover_place
-        st.success(f"**{p['name']}**")
-        st.write(p['desc'])
-        st.write(f"📍 Location: {p['lat']}, {p['lon']}")
+        st.success(p["name"])
+        st.write(p["desc"])
+        st.write("Location: " + str(p["lat"]) + ", " + str(p["lon"]))
         c1, c2 = st.columns(2)
         with c1:
-            if st.button("🗺️ View On My Map"):
+            if st.button("View On My Map"):
                 st.session_state.route_to = None
                 st.session_state.page = "Real Map"
                 st.rerun()
         with c2:
-            if st.button("🧭 Get Directions Inside App"):
+            if st.button("Get Directions Inside App"):
                 st.session_state.route_to = p
                 st.session_state.page = "Real Map"
                 st.rerun()
     st.write("---")
-    st.subheader("📍 Near Me - What Is Around My City?")
+    st.subheader("Near Me - What Is Around My City?")
     cat = st.selectbox("What do you want to find near you?", ["Hospital", "School", "Market", "Fuel Station", "Church", "Mosque", "Restaurant"])
     if st.button("Search Near Me"):
         try:
-            q = f"{cat} near {user_city}"
-            r = requests.get(f"https://nominatim.openstreetmap.org/search?format=json&limit=5&q={q}", headers={"User-Agent": "SukunOrbit"}, timeout=10).json()
+            q = cat + " near " + user_city
+            r = requests.get("https://nominatim.openstreetmap.org/search?format=json&limit=5&q=" + q, headers={"User-Agent": "SukunOrbit"}, timeout=10).json()
             if r:
                 for item in r:
-                    st.write(f"**{item['display_name'].split(',')[0]}**")
-                    st.write(f"📍 {item['display_name']}")
-                    if st.button(f"🧭 Directions Inside App to {item['display_name'].split(',')[0]}", key=item['display_name']):
-                        st.session_state.route_to = {"name": item['display_name'].split(',')[0], "lat": float(item['lat']), "lon": float(item['lon'])}
+                    first_name = item["display_name"].split(",")[0]
+                    st.write(first_name)
+                    st.write(item["display_name"])
+                    if st.button("Directions Inside App to " + first_name, key=item["display_name"]):
+                        st.session_state.route_to = {"name": first_name, "lat": float(item["lat"]), "lon": float(item["lon"])}
                         st.session_state.discover_place = None
                         st.session_state.page = "Real Map"
                         st.rerun()
@@ -332,11 +327,11 @@ if page == "Discover":
         except:
             st.error("Network slow. Try again.")
     st.write("---")
-    st.subheader("🌍 All Hidden Places")
+    st.subheader("All Hidden Places")
     for p in HIDDEN_PLACES:
-        with st.expander(p['name']):
-            st.write(p['desc'])
-            if st.button(f"View {p['name']}", key=p['name']):
+        with st.expander(p["name"]):
+            st.write(p["desc"])
+            if st.button("View " + p["name"], key=p["name"]):
                 st.session_state.discover_place = p
                 st.session_state.route_to = None
                 st.rerun()
@@ -347,4 +342,23 @@ if page == "My Saved":
         st.info("You have not saved any places yet.")
     else:
         for s in st.session_state.saved:
-            st.write(f"**{s['na
+            line = s["name"] + " - " + s["note"] + " | " + s["city"]
+            st.write(line)
+
+if page == "Debris Tracker":
+    st.header("Space Debris Tracker - Coming Soon")
+    st.write("Russia is delivering a space debris tracking system to Nigeria. SUKUN ORBIT will provide simple alerts when debris passes over Nigeria.")
+    if st.button("Notify Me When It Launches"):
+        st.success("You have been added to the notification list.")
+
+if page == "PRO":
+    st.header("SUKUN ORBIT PRO")
+    st.write("Price for " + user_city + ": " + price_c + " per month")
+    st.write("WhatsApp alert 10 minutes before the ISS passes")
+    st.write("Unlimited measurements")
+    st.write("Unlimited saved places")
+    if st.button("Upgrade to PRO"):
+        st.success("Thank you. Our team will contact you.")
+
+st.write("---")
+st.write("SUKUN ORBIT 2026 | Made in Osogbo, Nigeria")
