@@ -1,6 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import requests
+import random
 from datetime import datetime
 
 st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️", layout="wide")
@@ -9,9 +10,10 @@ if "user" not in st.session_state: st.session_state.user = None
 if "is_guest" not in st.session_state: st.session_state.is_guest = False
 if "page" not in st.session_state: st.session_state.page = "Dashboard"
 if "saved" not in st.session_state: st.session_state.saved = []
+if "discover_place" not in st.session_state: st.session_state.discover_place = None
 
 CITIES = {
-    "Osun, Nigeria": (7.77, 4.56, "₦1,500"),
+    "Osogbo, Nigeria": (7.77, 4.56, "₦1,500"),
     "Lagos, Nigeria": (6.45, 3.39, "₦1,500"),
     "Abuja, Nigeria": (9.07, 7.48, "₦1,500"),
     "Ibadan, Nigeria": (7.38, 3.90, "₦1,500"),
@@ -24,6 +26,30 @@ CITIES = {
     "New York, USA": (40.71, -74.00, "$2.99"),
     "Dubai, UAE": (25.20, 55.27, "AED 11"),
 }
+
+# Places most people don't know - for DISCOVER
+HIDDEN_PLACES = [
+    {"name": "Erin Ijesha Waterfall, Osun State", "lat": 7.60, "lon": 4.90, "desc": "A beautiful 7-step waterfall only 1 hour from Osogbo. Most people in Osogbo have never visited it!"},
+    {"name": "Olumirin Waterfall, Erin Ijesha", "lat": 7.61, "lon": 4.91, "desc": "Another name for Erin Ijesha. Perfect for picnic and photos."},
+    {"name": "Osun Sacred Grove, Osogbo", "lat": 7.76, "lon": 4.55, "desc": "UNESCO World Heritage Site in your own city! Many Osogbo people have never entered it."},
+    {"name": "Idanre Hills, Ondo State", "lat": 7.10, "lon": 5.10, "desc": "660 steps up a mountain with an ancient town on top. 2 hours from Osogbo."},
+    {"name": "Lekki Conservation Centre, Lagos", "lat": 6.44, "lon": 3.54, "desc": "Longest canopy walkway in Africa. 401 metres above the forest!"},
+    {"name": "Zuma Rock, Abuja", "lat": 9.12, "lon": 7.68, "desc": "A giant rock with a face on it. You can see it from the road to Abuja."},
+    {"name": "Kainji Lake National Park", "lat": 9.80, "lon": 4.60, "desc": "Lions, elephants and hippos in Nigeria! Most Nigerians don't know this park exists."},
+    {"name": "Lake Retba - Pink Lake, Senegal", "lat": 14.84, "lon": -17.23, "desc": "A lake that is actually PINK! Because of special salt. In Africa!"},
+    {"name": "Mount Kilimanjaro, Tanzania", "lat": -3.07, "lon": 37.35, "desc": "Highest mountain in Africa. You can see snow on it even though it's in Africa!"},
+    {"name": "Victoria Falls, Zambia", "lat": -17.92, "lon": 25.85, "desc": "The biggest waterfall in the world. Twice as big as Niagara Falls."},
+    {"name": "Pyramids of Giza, Egypt", "lat": 29.97, "lon": 31.13, "desc": "Built 4,500 years ago. Still standing. Older than anything in Nigeria."},
+    {"name": "Santorini, Greece", "lat": 36.39, "lon": 25.46, "desc": "White houses on a cliff above blue sea. One of the most photographed places on Earth."},
+    {"name": "Machu Picchu, Peru", "lat": -13.16, "lon": -72.54, "desc": "A lost city in the clouds, built by the Incas 600 years ago."},
+    {"name": "Great Wall of China", "lat": 40.43, "lon": 116.57, "desc": "21,000 km long. You can see it from space!"},
+    {"name": "Petra, Jordan", "lat": 30.32, "lon": 35.44, "desc": "A whole city carved inside red rock. Hidden in the desert for 1000 years."},
+    {"name": "Antelope Canyon, USA", "lat": 36.95, "lon": -111.44, "desc": "A canyon that looks like flowing orange waves. No one built it - water did."},
+    {"name": "Ha Long Bay, Vietnam", "lat": 20.91, "lon": 107.18, "desc": "1,600 islands rising from green water. Like a movie set."},
+    {"name": "Salar de Uyuni, Bolivia", "lat": -20.13, "lon": -67.49, "desc": "The world's biggest salt flat. When it rains, it becomes a giant mirror for the sky."},
+    {"name": "Bora Bora, French Polynesia", "lat": -16.50, "lon": -151.74, "desc": "Houses on stilts over turquoise water. People say it's the most beautiful island on Earth."},
+    {"name": "Aurora Borealis, Iceland", "lat": 64.96, "lon": -19.02, "desc": "Green lights dancing in the night sky. Nature's own light show."},
+]
 
 if st.session_state.user is None and not st.session_state.is_guest:
     st.title("🛰️ SUKUN ORBIT")
@@ -56,7 +82,7 @@ user_city = st.session_state.get("user_city", "Osogbo, Nigeria")
 lat_c, lon_c, price_c = CITIES.get(user_city, (7.77, 4.56, "₦1,500"))
 
 st.write(f"Hello, **{st.session_state.user if st.session_state.user else 'Guest'}** | {user_city}")
-menu = st.selectbox("Menu", ["Dashboard","ISS Tracker","Real Map","My Saved","Debris Tracker","PRO","Logout"], label_visibility="collapsed")
+menu = st.selectbox("Menu", ["Dashboard","ISS Tracker","Real Map","Discover","My Saved","Debris Tracker","PRO","Logout"], label_visibility="collapsed")
 if menu == "Logout":
     st.session_state.user = None
     st.session_state.is_guest = False
@@ -72,6 +98,9 @@ if page == "Dashboard":
     st.metric("ISS Altitude", "420 km")
     st.write(f"Saved Places: {len(st.session_state.saved)}")
     st.write(f"Your City: {user_city}")
+    if st.button("🎲 Discover a Place You Don't Know"):
+        st.session_state.page = "Discover"
+        st.rerun()
 
 if page == "ISS Tracker":
     st.header(f"ISS Tracker - {user_city}")
@@ -100,6 +129,13 @@ if page == "Real Map":
     st.header("Real Map")
     st.write("Draw your land to measure it. Click anywhere to see the place name.")
     st.write("Use the layer control on the top right to switch between Street and Satellite. Use the draw tools on the left to measure.")
+    # If coming from Discover, center on that place
+    show_lat, show_lon, show_zoom = lat_c, lon_c, 12
+    if st.session_state.discover_place:
+        show_lat = st.session_state.discover_place["lat"]
+        show_lon = st.session_state.discover_place["lon"]
+        show_zoom = 14
+        st.success(f"Showing: {st.session_state.discover_place['name']}")
     map_html = f"""
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
@@ -122,11 +158,10 @@ if page == "Real Map":
     </div>
     <p style="font-size:13px; color:#555;">Tip: Use Street view to see city names clearly. Use Satellite view to see real houses and land.</p>
     <script>
-    var homeLat = {lat_c};
-    var homeLon = {lon_c};
-    var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true, maxZoom: 20 }}).setView([homeLat, homeLon], 12);
+    var homeLat = {show_lat};
+    var homeLon = {show_lon};
+    var map = L.map('map', {{ zoomControl: true, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, tap: true, maxZoom: 20 }}).setView([homeLat, homeLon], {show_zoom});
     var street = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 20, maxNativeZoom: 19}}).addTo(map);
-    var sat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={{x}}&y={{y}}&z={{z}}', {{maxZoom: 20, maxNativeZoom: 20}});
     var satLabels = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={{x}}&y={{y}}&z={{z}}', {{maxZoom: 20, maxNativeZoom: 20}});
     L.control.layers({{"Street - Shows City Names": street, "Satellite - Real Houses": satLabels}}).addTo(map);
     var drawn = new L.FeatureGroup(); map.addLayer(drawn);
@@ -196,6 +231,53 @@ if page == "Real Map":
             st.success(f"{s_name} saved.")
         else:
             st.warning("Please enter a name.")
+
+if page == "Discover":
+    st.header("✨ Discover - Places You Don't Know")
+    st.write(f"You are in **{user_city}**. There are amazing places near you and around the world you have never seen. Let SUKUN ORBIT show you.")
+    st.write("---")
+    st.subheader("🎲 Surprise Me - I Want To See Something New")
+    if st.button("🎲 SURPRISE ME!", type="primary"):
+        st.session_state.discover_place = random.choice(HIDDEN_PLACES)
+        st.rerun()
+    if st.session_state.discover_place:
+        p = st.session_state.discover_place
+        st.success(f"**{p['name']}**")
+        st.write(p['desc'])
+        st.write(f"📍 Location: {p['lat']}, {p['lon']}")
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("🗺️ View On My Map"):
+                st.session_state.page = "Real Map"
+                st.rerun()
+        with c2:
+            st.link_button("🧭 Get Directions", f"https://www.google.com/maps/dir/?api=1&destination={p['lat']},{p['lon']}")
+    st.write("---")
+    st.subheader("📍 Near Me - What Is Around My City?")
+    st.write("Find hospitals, schools, markets near you that you didn't know.")
+    cat = st.selectbox("What do you want to find near you?", ["Hospital", "School", "Market", "Fuel Station", "Church", "Mosque", "Restaurant"])
+    if st.button("Search Near Me"):
+        try:
+            q = f"{cat} near {user_city}"
+            r = requests.get(f"https://nominatim.openstreetmap.org/search?format=json&limit=5&q={q}", headers={"User-Agent": "SukunOrbit"}, timeout=10).json()
+            if r:
+                for item in r:
+                    st.write(f"**{item['display_name'].split(',')[0]}**")
+                    st.write(f"📍 {item['display_name']}")
+                    st.link_button(f"🧭 Directions to {item['display_name'].split(',')[0]}", f"https://www.google.com/maps/dir/?api=1&destination={item['lat']},{item['lon']}")
+                    st.write("---")
+            else:
+                st.info("No results found. Try another category.")
+        except:
+            st.error("Network slow. Try again.")
+    st.write("---")
+    st.subheader("🌍 All Hidden Places")
+    for p in HIDDEN_PLACES:
+        with st.expander(p['name']):
+            st.write(p['desc'])
+            if st.button(f"View {p['name']}", key=p['name']):
+                st.session_state.discover_place = p
+                st.rerun()
 
 if page == "My Saved":
     st.header("My Saved Places")
