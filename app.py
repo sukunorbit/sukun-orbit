@@ -11,7 +11,7 @@ if "page" not in st.session_state: st.session_state.page = "Dashboard"
 if "saved" not in st.session_state: st.session_state.saved = []
 
 CITIES = {
-    "Osogbo, Nigeria": (7.77, 4.56, "₦1,500"),
+    "Osun, Nigeria": (7.77, 4.56, "₦1,500"),
     "Lagos, Nigeria": (6.45, 3.39, "₦1,500"),
     "Abuja, Nigeria": (9.07, 7.48, "₦1,500"),
     "Ibadan, Nigeria": (7.38, 3.90, "₦1,500"),
@@ -98,8 +98,8 @@ if page == "Real Map":
             st.rerun()
         st.stop()
     st.header("Real Map")
+    st.write("Draw your land to measure it. Click anywhere to see the place name.")
     st.write("Use the layer control on the top right to switch between Street and Satellite. Use the draw tools on the left to measure.")
-    st.info("✅ FIXED: Drawings now stay. Zoom now goes to 22 without blank. Click anywhere to see place name.")
     map_html = f"""
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"/>
@@ -111,6 +111,7 @@ if page == "Real Map":
       .leaflet-control-zoom a {{ width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 24px !important; }}
       .zoom-btn {{ padding: 12px 16px; background: #1A3A6B; color: white; border: none; border-radius: 8px; font-size: 16px; margin: 4px; }}
     </style>
+    <input id="search" placeholder="🔍 Search any place in the world... e.g. Osun State University" style="width:100%; padding:14px; margin-bottom:10px; border:2px solid #1A3A6B; border-radius:8px; font-size:16px;">
     <div id="map"></div>
     <div id="place-box">📍 Click on the map or press My Location to see the place name here</div>
     <div style="margin-top:10px; text-align:center;">
@@ -119,7 +120,6 @@ if page == "Real Map":
       <button class="zoom-btn" onclick="goHome()">My City</button>
       <button class="zoom-btn" onclick="findMe()">My Location</button>
     </div>
-    <input id="search" placeholder="Search any place in the world..." style="width:100%; padding:14px; margin-top:10px; border:1px solid #ccc; border-radius:8px; font-size:16px;">
     <p style="font-size:13px; color:#555;">Tip: Use Street view to see city names clearly. Use Satellite view to see real houses and land.</p>
     <script>
     var homeLat = {lat_c};
@@ -134,12 +134,9 @@ if page == "Real Map":
     var drawn = new L.FeatureGroup(); map.addLayer(drawn);
     var drawControl = new L.Control.Draw({{edit:{{featureGroup: drawn}}, draw:{{polygon:true, polyline:true, rectangle:true, circle:true, marker:true}}}});
     map.addControl(drawControl);
-
-    // --- FIX 1: THIS WAS MISSING - This makes your rectangle STAY ---
     map.on(L.Draw.Event.CREATED, function(e) {{
         var layer = e.layer;
         drawn.addLayer(layer);
-        // Show area if it's a shape
         try {{
             if (layer.getLatLngs) {{
                 var latlngs = layer.getLatLngs()[0];
@@ -150,8 +147,6 @@ if page == "Real Map":
             }}
         }} catch(err) {{}}
     }});
-
-    // --- Helper: Get real place name from coordinates ---
     function showPlaceName(la, lo, marker) {{
         document.getElementById('place-box').innerHTML = "📍 Loading place name...";
         fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + la + '&lon=' + lo + '&zoom=18&addressdetails=1')
@@ -163,14 +158,11 @@ if page == "Real Map":
             document.getElementById('place-box').innerHTML = "📍 Location: Lat " + la.toFixed(5) + ", Lon " + lo.toFixed(5);
         }});
     }}
-
-    // --- FIX 3: Click anywhere shows PLACE NAME ---
     map.on('click', function(e) {{
         var la = e.latlng.lat, lo = e.latlng.lng;
         var m = L.marker([la, lo]).addTo(map);
         showPlaceName(la, lo, m);
     }});
-
     function zoomIn(){{ map.zoomIn(); }}
     function zoomOut(){{ map.zoomOut(); }}
     function goHome(){{ map.flyTo([homeLat, homeLon], 13, {{duration:1.2}}); }}
@@ -194,7 +186,7 @@ if page == "Real Map":
     L.marker([homeLat, homeLon]).addTo(map).bindPopup('{user_city}');
     </script>
     """
-    components.html(map_html, height=820)
+    components.html(map_html, height=1000)
     st.subheader("Save This Place")
     s_name = st.text_input("Name (e.g. My Farm, My House)")
     s_note = st.text_input("Note (e.g. 600 sqm)")
