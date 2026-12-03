@@ -147,3 +147,137 @@ if st.button("Logout"):
     st.session_state.auth_mode = "landing"
     st.rerun()
 
+
+
+
+
+# ================= PART 2: REAL ACCOUNT + DASHBOARD =================
+# This replaces the Test Mode in Part 1 with real Signup/Login using Gmail Code
+
+if "users_db" not in st.session_state:
+    st.session_state.users_db = {}  # {email: {"name":..., "password":..., "pro": False, "free_measures": 1}}
+if "pending_code" not in st.session_state:
+    st.session_state.pending_code = None
+if "pending_email" not in st.session_state:
+    st.session_state.pending_email = None
+if "pro" not in st.session_state:
+    st.session_state.pro = False
+if "free_measures_left" not in st.session_state:
+    st.session_state.free_measures_left = 1
+
+# --- If user is on signup/login screens, we handle it here ---
+# We override Part 1 test screens by checking auth_mode again
+# Note: Part 1 already handled landing, we now handle real auth below
+
+if st.session_state.user is None and not st.session_state.is_guest:
+    if st.session_state.auth_mode == "signup":
+        st.title("SIGN UP - Create Account")
+        if st.button("Back"):
+            st.session_state.auth_mode = "landing"
+            st.session_state.pending_code = None
+            st.rerun()
+        st.info("Step 1: Type your Name + Gmail. We will send you a 6-digit code. For now in testing, the code will show on screen so you can test without email setup.")
+        name_in = st.text_input("Full Name", key="su_name")
+        email_in = st.text_input("Gmail / Email", key="su_email").lower().strip()
+        if st.button("Send Me Code", type="primary"):
+            if not name_in or not email_in or "@" not in email_in:
+                st.warning("Please type your Name and correct Gmail.")
+            else:
+                import random
+                code = str(random.randint(100000, 999999))
+                st.session_state.pending_code = code
+                st.session_state.pending_email = email_in
+                st.session_state.temp_name = name_in
+                st.success(f"Code sent to {email_in} (TEST MODE - Your code is: {code})")
+                st.rerun()
+        if st.session_state.pending_code:
+            st.write("---")
+            st.write(f"Enter code sent to {st.session_state.pending_email}")
+            code_in = st.text_input("6-Digit Code", key="su_code")
+            if st.button("Verify Code & Create Account", type="primary"):
+                if code_in == st.session_state.pending_code:
+                    email = st.session_state.pending_email
+                    st.session_state.users_db[email] = {"name": st.session_state.temp_name, "pro": False, "free_measures": 1}
+                    st.session_state.user = st.session_state.temp_name
+                    st.session_state.user_email = email
+                    st.session_state.pro = False
+                    st.session_state.free_measures_left = 1
+                    st.session_state.pending_code = None
+                    st.session_state.auth_mode = "landing"
+                    st.success("Account Created! Welcome to SUKUN ORBIT!")
+                    st.rerun()
+                else:
+                    st.error("Wrong code. Try again.")
+        st.stop()
+
+    if st.session_state.auth_mode == "login":
+        st.title("LOGIN")
+        if st.button("Back"):
+            st.session_state.auth_mode = "landing"
+            st.session_state.pending_code = None
+            st.rerun()
+        st.info("Type your Gmail. We will send you a login code.")
+        email_in = st.text_input("Your Gmail / Email", key="li_email").lower().strip()
+        if st.button("Send Login Code", type="primary"):
+            if email_in in st.session_state.users_db:
+                import random
+                code = str(random.randint(100000, 999999))
+                st.session_state.pending_code = code
+                st.session_state.pending_email = email_in
+                st.success(f"Code sent (TEST MODE - Your code is: {code})")
+                st.rerun()
+            else:
+                st.error("No account with this Gmail. Please Sign Up first.")
+        if st.session_state.pending_code:
+            st.write("---")
+            code_in = st.text_input("6-Digit Code", key="li_code")
+            if st.button("Verify & Login", type="primary"):
+                if code_in == st.session_state.pending_code:
+                    email = st.session_state.pending_email
+                    user_data = st.session_state.users_db[email]
+                    st.session_state.user = user_data["name"]
+                    st.session_state.user_email = email
+                    st.session_state.pro = user_data.get("pro", False)
+                    st.session_state.free_measures_left = user_data.get("free_measures", 1)
+                    st.session_state.pending_code = None
+                    st.session_state.auth_mode = "landing"
+                    st.success(f"Welcome back, {user_data['name']}!")
+                    st.rerun()
+                else:
+                    st.error("Wrong code.")
+        st.stop()
+
+# --- DASHBOARD for logged-in user (shows after login) ---
+if st.session_state.user is not None and not st.session_state.is_guest:
+    st.markdown("---")
+    st.markdown(f"### 👋 Hello, {st.session_state.user}")
+    col_p1, col_p2, col_p3 = st.columns(3)
+    with col_p1:
+        st.metric("Country", st.session_state.country)
+    with col_p2:
+        st.metric("Language", st.session_state.language)
+    with col_p3:
+        if st.session_state.pro:
+            st.success("⭐ PRO ACTIVE")
+        else:
+            st.info("FREE Plan")
+            if st.button("Go PRO - ₦1,500"):
+                st.info("PRO coming in Part 5. For now, you are on FREE plan.")
+    st.write("**What do you want to do today?**")
+    d1, d2, d3, d4 = st.columns(4)
+    with d1:
+        if st.button("📍 Measure Land\n(Part 3)", use_container_width=True):
+            st.session_state.page = "Measure"
+    with d2:
+        if st.button("🌍 Learn Space\n(Part 4)", use_container_width=True):
+            st.session_state.page = "Learn"
+    with d3:
+        if st.button("🛰️ Track ISS\n(Part 4)", use_container_width=True):
+            st.session_state.page = "ISS"
+    with d4:
+        if st.button("🔍 Discover\n(Part 4)", use_container_width=True):
+            st.session_state.page = "Discover"
+    st.caption("Part 3 and Part 4 buttons are ready. They will work fully when we paste Part 3 and Part 4 next.")
+    st.markdown("---")
+# ================= END PART 2 =================
+
