@@ -282,7 +282,7 @@ if st.session_state.user is not None and not st.session_state.is_guest:
 # ================= END PART 2 =================
 
 
---- START PART 3 ONLY ---
+
 # ================= PART 3: MEASURE LAND - PLOTS FIRST =================
 if st.session_state.page == "Measure":
     st.header("📍 Measure Land - Plots First")
