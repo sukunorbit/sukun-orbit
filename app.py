@@ -339,13 +339,45 @@ if st.session_state.page == "Measure":
         if st.button("Clear All Points"):
             st.session_state.measure_points = []
             st.rerun()
-        # Show on map
+                # Show on map - FIXED: Small pins + Land Outline, not big red flower
         try:
+            import pydeck as pdk
             import pandas as pd
-            df = pd.DataFrame(st.session_state.measure_points, columns=["lat", "lon"])
-            st.map(df, zoom=16)
-        except:
-            pass
+            pts = st.session_state.measure_points
+            df = pd.DataFrame(pts, columns=["lat", "lon"])
+            # Polygon layer - draws outline of your land
+            polygon_data = [{"polygon": [[lo, la] for la, lo in pts + [pts[0]]]}] if len(pts) >= 3 else []
+            layers = [
+                pdk.Layer(
+                    "ScatterplotLayer",
+                    data=df,
+                    get_position=["lon", "lat"],
+                    get_radius=5,
+                    get_color=[255, 215, 0],
+                    pickable=True,
+                ),
+            ]
+            if polygon_data:
+                layers.append(
+                    pdk.Layer(
+                        "PolygonLayer",
+                        data=polygon_data,
+                        get_polygon="polygon",
+                        get_fill_color=[46, 134, 255, 80],
+                        get_line_color=[255, 215, 0],
+                        get_line_width=3,
+                    )
+                )
+            view = pdk.ViewState(
+                latitude=sum([p[0] for p in pts])/len(pts),
+                longitude=sum([p[1] for p in pts])/len(pts),
+                zoom=16,
+                pitch=0,
+            )
+            st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, map_style="mapbox://styles/mapbox/dark-v10"))
+            st.caption("Yellow dots = Your corners. Blue shape = Your land. This is your real land outline.")
+        except Exception as e:
+            st.write(f"Map preview loading... {e}")
 
     if len(st.session_state.measure_points) >= 3:
         if st.button("CALCULATE MY LAND SIZE", type="primary"):
