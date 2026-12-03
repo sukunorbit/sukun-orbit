@@ -282,6 +282,7 @@ if st.session_state.user is not None and not st.session_state.is_guest:
 # ================= END PART 2 =================
 
 
+--- START PART 3 ONLY ---
 # ================= PART 3: MEASURE LAND - PLOTS FIRST =================
 if st.session_state.page == "Measure":
     st.header("📍 Measure Land - Plots First")
@@ -290,11 +291,9 @@ if st.session_state.page == "Measure":
     if not st.session_state.pro and st.session_state.free_measures_left <= 0:
         st.error("🔒 You used your FREE 1 Measure.")
         st.write("To measure more land, go PRO - ₦1,500 for EVERYTHING.")
-        if st.button("Go PRO - ₦1,500 - Unlock All Measures", type="primary"):
-            st.info("PRO payment comes in Part 5. For testing, tap below to unlock PRO.")
-        if st.button("Unlock PRO (Test Mode - Part 3)"):
+        if st.button("Unlock PRO (Test Mode)"):
             st.session_state.pro = True
-            if "user_email" in st.session_state and st.session_state.user_email in st.session_state.users_db:
+            if st.session_state.user_email in st.session_state.users_db:
                 st.session_state.users_db[st.session_state.user_email]["pro"] = True
             st.success("PRO Unlocked for testing!")
             st.rerun()
@@ -308,13 +307,6 @@ if st.session_state.page == "Measure":
     else:
         st.info(f"FREE Plan: You have {st.session_state.free_measures_left} FREE measure left. After that, PRO ₦1,500 unlocks unlimited.")
 
-    if "measure_points" not in st.session_state:
-        st.session_state.measure_points = []
-    if "current_lat" not in st.session_state:
-        st.session_state.current_lat = 7.77
-    if "current_lon" not in st.session_state:
-        st.session_state.current_lon = 4.56
-
     st.write("**Step 1: Where are you?**")
     c_lat, c_lon = st.columns(2)
     with c_lat:
@@ -322,12 +314,12 @@ if st.session_state.page == "Measure":
     with c_lon:
         lon_in = st.number_input("Your Longitude (e.g. 4.56 for Osogbo)", value=st.session_state.current_lon, format="%.6f")
     st.caption("How to get GPS: Open Google Maps on your phone > Long press your location > Copy the numbers. Latitude is first, Longitude is second.")
+
     if st.button("Use This Location As Point"):
         st.session_state.measure_points.append((lat_in, lon_in))
         st.success(f"Point {len(st.session_state.measure_points)} added: {lat_in}, {lon_in}")
         st.rerun()
 
-    # Quick Test Points for Osogbo - so you can test without walking
     if st.button("Test With Sample Land in Osogbo (4 corners)"):
         st.session_state.measure_points = [(7.770000, 4.560000), (7.770000, 4.561000), (7.771000, 4.561000), (7.771000, 4.560000)]
         st.rerun()
@@ -339,51 +331,28 @@ if st.session_state.page == "Measure":
         if st.button("Clear All Points"):
             st.session_state.measure_points = []
             st.rerun()
-                # Show on map - FIXED: Small pins + Land Outline, not big red flower
+
+        # MAP - FIXED: Real streets + blue land + small yellow dots (NOT red flower, NOT black)
         try:
             import pydeck as pdk
             import pandas as pd
             pts = st.session_state.measure_points
             df = pd.DataFrame(pts, columns=["lat", "lon"])
-            # Polygon layer - draws outline of your land
             polygon_data = [{"polygon": [[lo, la] for la, lo in pts + [pts[0]]]}] if len(pts) >= 3 else []
             layers = [
-                pdk.Layer(
-                    "ScatterplotLayer",
-                    data=df,
-                    get_position=["lon", "lat"],
-                    get_radius=5,
-                    get_color=[255, 215, 0],
-                    pickable=True,
-                ),
+                pdk.Layer("ScatterplotLayer", data=df, get_position=["lon", "lat"], get_radius=5, get_color=[255, 215, 0], pickable=True),
             ]
             if polygon_data:
-                layers.append(
-                    pdk.Layer(
-                        "PolygonLayer",
-                        data=polygon_data,
-                        get_polygon="polygon",
-                        get_fill_color=[46, 134, 255, 80],
-                        get_line_color=[255, 215, 0],
-                        get_line_width=3,
-                    )
-                )
-            view = pdk.ViewState(
-                latitude=sum([p[0] for p in pts])/len(pts),
-                longitude=sum([p[1] for p in pts])/len(pts),
-                zoom=16,
-                pitch=0,
-            )
-            st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, map_style="mapbox://styles/mapbox/dark-v10"))
-            st.caption("Yellow dots = Your corners. Blue shape = Your land. This is your real land outline.")
+                layers.append(pdk.Layer("PolygonLayer", data=polygon_data, get_polygon="polygon", get_fill_color=[46, 134, 255, 80], get_line_color=[255, 215, 0], get_line_width=3))
+            view = pdk.ViewState(latitude=sum([p[0] for p in pts])/len(pts), longitude=sum([p[1] for p in pts])/len(pts), zoom=16, pitch=0)
+            st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, map_style=None))
+            st.caption("Yellow dots = Your corners. Blue shape = Your land.")
         except Exception as e:
             st.write(f"Map preview loading... {e}")
 
     if len(st.session_state.measure_points) >= 3:
         if st.button("CALCULATE MY LAND SIZE", type="primary"):
-            import math
             pts = st.session_state.measure_points
-            # Convert lat/lon to meters using simple equirectangular approx
             R = 6371000
             lat0 = math.radians(pts[0][0])
             x = []
@@ -391,23 +360,17 @@ if st.session_state.page == "Measure":
             for la, lo in pts:
                 x.append(math.radians(lo) * R * math.cos(lat0))
                 y.append(math.radians(la) * R)
-            # Shoelace formula
             area = 0
             n = len(pts)
             for i in range(n):
                 j = (i+1) % n
                 area += x[i]*y[j] - x[j]*y[i]
             area_sqm = abs(area) / 2
-
-            # Conversions - PLOTS FIRST as you decided
-            # 1 Plot in Nigeria = 450 sqm (standard, we show this clearly)
             plots = area_sqm / 450
             acres = area_sqm / 4046.86
             hectares = area_sqm / 10000
-
             st.markdown("---")
             st.markdown("### 📐 YOUR LAND RESULT")
-            # PLOTS FIRST - BIG
             st.markdown(f"<div style='background:#050A1A; padding:20px; border-radius:15px; text-align:center;'><div style='color:#FFD700; font-size:16px;'>YOUR LAND SIZE</div><div style='color:white; font-size:48px; font-weight:800;'>{plots:.2f} PLOTS</div><div style='color:#A9C1FF; font-size:14px;'>1 Plot = 450 sqm (Nigerian Standard)</div></div>", unsafe_allow_html=True)
             st.write("")
             c1, c2, c3 = st.columns(3)
@@ -418,12 +381,9 @@ if st.session_state.page == "Measure":
             with c3:
                 st.metric("Hectares", f"{hectares:.3f} ha")
             st.success(f"This land is about {plots:.2f} plots. If one plot in your area is ₦500,000, this land is about ₦{plots*500000:,.0f}.")
-            st.info("Share this with your family. No more cheating on land size.")
-
-            # Use up free measure if not PRO
             if not st.session_state.pro:
                 st.session_state.free_measures_left = 0
-                if "user_email" in st.session_state and st.session_state.user_email in st.session_state.users_db:
+                if st.session_state.user_email and st.session_state.user_email in st.session_state.users_db:
                     st.session_state.users_db[st.session_state.user_email]["free_measures"] = 0
                 st.warning("FREE measure used. Next measure needs PRO ₦1,500.")
     elif len(st.session_state.measure_points) > 0:
