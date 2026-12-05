@@ -136,26 +136,33 @@ if st.session_state.user is None and not st.session_state.is_guest:
 
 # ================= PART 2: REAL ACCOUNT + DASHBOARD =================
 # This replaces the Test Mode in Part 1 with real Signup/Login using Gmail Code
+
 import streamlit as st
 import random
-import smtplib
 import time
-from email.mime.text import MIMEText
+import requests
 
 st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️", layout="centered")
 
 def send_code_email(to_email, code):
     try:
-        user = st.secrets["EMAIL_USER"]
-        password = st.secrets["EMAIL_PASS"]
-        msg = MIMEText(f"Your SUKUN ORBIT verification code is: {code}\n\nDo not share this code with anyone.")
-        msg["Subject"] = "Your SUKUN ORBIT Verification Code"
-        msg["From"] = user
-        msg["To"] = to_email
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-            server.login(user, password)
-            server.send_message(msg)
-        return True
+        api_key = st.secrets["RESEND_API_KEY"]
+        r = requests.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "from": "SUKUN ORBIT <onboarding@resend.dev>",
+                "to": [to_email],
+                "subject": "Your SUKUN ORBIT Verification Code",
+                "html": f"<h2>Your code is: {code}</h2><p>Do not share this code. It expires in 10 minutes.</p>"
+            },
+            timeout=20
+        )
+        if r.status_code in [200, 201]:
+            return True
+        else:
+            st.error(f"Email failed: {r.text}")
+            return False
     except Exception as e:
         st.error(f"Email failed: {e}")
         return False
@@ -257,10 +264,6 @@ with tab2:
                 st.rerun()
             else:
                 st.error("Wrong code. Try again.")
-
-
-
- 
 
             
 # ================= END PART 2 =================
