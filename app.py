@@ -50,17 +50,9 @@ def T(key):
 # ================= PART 0 END - PART 1 STARTS AFTER THIS =================
 
 
-
-
-
-
-
-
-
-
-
-
-# ================= PART 1: LANDING - LIKE NASA IMAGE =================
+# ================= PART 1: LANDING =================
+if st.session_state.user is None and not st.session_state.is_guest:
+    if st.session_state.auth_mode == "landing":
         c1, c2 = st.columns(2)
         with c1:
             new_country = st.selectbox("Your Country", list(COUNTRY_LANG.keys()), index=list(COUNTRY_LANG.keys()).index(st.session_state.country))
@@ -69,26 +61,24 @@ def T(key):
                 st.session_state.language = COUNTRY_LANG[new_country]
                 st.rerun()
         with c2:
-            new_lang = st.selectbox("Language / Èdè", LANGUAGES, index=LANGUAGES.index(st.session_state.language) if st.session_state.language in LANGUAGES else 0)
+            new_lang = st.selectbox("Language / Ede", LANGUAGES, index=LANGUAGES.index(st.session_state.language) if st.session_state.language in LANGUAGES else 0)
             if new_lang != st.session_state.language:
                 st.session_state.language = new_lang
                 st.rerun()
 
         st.markdown("""
         <style>
-        .nasa-box { background: #02020F; border-radius: 20px; padding: 15px 10px; position: relative; overflow: hidden; border: 1px solid #1A2A55; }
-        .nasa-title { text-align:center; color:white; font-size:34px; font-weight:800; letter-spacing:1px; }
+        .nasa-box { background: #02020F; border-radius: 20px; padding: 15px 10px; border: 1px solid #1A2A55; }
+        .nasa-title { text-align:center; color:white; font-size:34px; font-weight:800; }
         .nasa-sub { text-align:center; color:#A9C1FF; font-size:13px; margin-bottom:10px; }
         .solar { position: relative; height: 640px; }
         .sun-big { position:absolute; left:-110px; bottom:-90px; width:320px; height:320px; border-radius:50%; background: radial-gradient(circle at 60% 40%, #FFEA00 0%, #FF9500 30%, #FF4D00 60%, #FF2200 100%); box-shadow: 0 0 80px #FF6A00, 0 0 150px #FFAA00; }
-        .sun-glow { position:absolute; left:-80px; bottom:-40px; width:260px; height:260px; border-radius:50%; background: radial-gradient(circle, rgba(255,180,0,0.5), transparent 70%); }
-        .orbit-line { position:absolute; border:1px solid rgba(255,255,255,0.18); border-radius:50%; left:50%; transform:translateX(-50%); }
         .planet-row { position:absolute; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:12px; }
-        .planet-label { color:#FFD700; font-size:13px; font-weight:700; line-height:1.1; text-align:right; width:90px; }
+        .planet-label { color:#FFD700; font-size:13px; font-weight:700; width:90px; text-align:right; line-height:1.1; }
         .planet-label span { color:white; font-weight:400; font-size:12px; display:block; }
         .line-dot { width:38px; height:1px; background:white; position:relative; }
         .line-dot:after { content:''; position:absolute; right:-4px; top:-3px; width:7px; height:7px; background:white; border-radius:50%; }
-        .ball { border-radius:50%; box-shadow: inset -8px -8px 15px rgba(0,0,0,0.5), 0 0 15px rgba(255,255,255,0.2); }
+        .ball { border-radius:50%; }
         .mercury { width:38px; height:38px; background: radial-gradient(circle at 30% 30%, #D9D9D9, #8A8A8A 50%, #4A4A4A); }
         .venus { width:50px; height:50px; background: radial-gradient(circle at 30% 30%, #FFE9A8, #E8B85A 50%, #B87A00); }
         .earth { width:56px; height:56px; background: radial-gradient(circle at 30% 30%, #7ED0FF, #2E86FF 40%, #1A5A00 60%, #2E86FF); }
@@ -101,45 +91,22 @@ def T(key):
         .uranus { width:56px; height:56px; background: radial-gradient(circle at 30% 30%, #B0F0FF, #4AD0E8 60%, #1A8AB0); }
         .uranus-ring { position:absolute; width:78px; height:16px; border:2px solid rgba(255,255,255,0.6); border-radius:50%; transform: rotate(-12deg); }
         .neptune { width:62px; height:62px; background: radial-gradient(circle at 30% 30%, #6A9DFF, #1A3AD0 60%, #0A1A80); }
-        .belt { position:absolute; right:5px; top:52%; font-size:10px; color:#888; transform:rotate(15deg); }
         </style>
         <div class="nasa-box">
           <div class="nasa-title">SUKUN ORBIT</div>
-          <div class="nasa-sub">Track the Space Station. Explore Your World. Discover Places You Never Knew.</div>
+          <div class="nasa-sub">Track the Space Station. Explore Your World.</div>
           <div class="solar">
-            <div class="sun-glow"></div><div class="sun-big"></div>
-            <div class="orbit-line" style="width:300px; height:300px; top:120px;"></div>
-            <div class="orbit-line" style="width:420px; height:420px; top:60px;"></div>
-            <div class="orbit-line" style="width:540px; height:540px; top:0px;"></div>
-            <div class="belt">✦ ASTEROID BELT ✦</div>
-
-            <div class="planet-row" style="top:8px;">
-              <div class="planet-label">Neptune<span>164.8 Years</span></div><div class="line-dot"></div><div class="ball neptune"></div>
-            </div>
-            <div class="planet-row" style="top:82px;">
-              <div class="planet-label">Uranus<span>84 Years</span></div><div class="line-dot"></div><div class="uranus-wrap"><div class="uranus-ring"></div><div class="ball uranus"></div></div>
-            </div>
-            <div class="planet-row" style="top:156px;">
-              <div class="planet-label">Saturn<span>29.45 Years</span></div><div class="line-dot"></div><div class="saturn-wrap"><div class="saturn-ring"></div><div class="ball saturn"></div></div>
-            </div>
-            <div class="planet-row" style="top:240px;">
-              <div class="planet-label">Jupiter<span>11.86 Years</span></div><div class="line-dot"></div><div class="ball jupiter"></div>
-            </div>
-            <div class="planet-row" style="top:330px;">
-              <div class="planet-label">Mars<span>687 Days</span></div><div class="line-dot"></div><div class="ball mars"></div>
-            </div>
-            <div class="planet-row" style="top:396px;">
-              <div class="planet-label">Earth<span>365 Days</span></div><div class="line-dot"></div><div class="ball earth"></div>
-            </div>
-            <div class="planet-row" style="top:468px;">
-              <div class="planet-label">Venus<span>225 Days</span></div><div class="line-dot"></div><div class="ball venus"></div>
-            </div>
-            <div class="planet-row" style="top:532px;">
-              <div class="planet-label">Mercury<span>88 Days</span></div><div class="line-dot"></div><div class="ball mercury"></div>
-            </div>
+            <div class="sun-big"></div>
+            <div class="planet-row" style="top:8px;"><div class="planet-label">Neptune<span>164.8 Years</span></div><div class="line-dot"></div><div class="ball neptune"></div></div>
+            <div class="planet-row" style="top:82px;"><div class="planet-label">Uranus<span>84 Years</span></div><div class="line-dot"></div><div class="uranus-wrap"><div class="uranus-ring"></div><div class="ball uranus"></div></div></div>
+            <div class="planet-row" style="top:156px;"><div class="planet-label">Saturn<span>29.45 Years</span></div><div class="line-dot"></div><div class="saturn-wrap"><div class="saturn-ring"></div><div class="ball saturn"></div></div></div>
+            <div class="planet-row" style="top:240px;"><div class="planet-label">Jupiter<span>11.86 Years</span></div><div class="line-dot"></div><div class="ball jupiter"></div></div>
+            <div class="planet-row" style="top:330px;"><div class="planet-label">Mars<span>687 Days</span></div><div class="line-dot"></div><div class="ball mars"></div></div>
+            <div class="planet-row" style="top:396px;"><div class="planet-label">Earth<span>365 Days</span></div><div class="line-dot"></div><div class="ball earth"></div></div>
+            <div class="planet-row" style="top:468px;"><div class="planet-label">Venus<span>225 Days</span></div><div class="line-dot"></div><div class="ball venus"></div></div>
+            <div class="planet-row" style="top:532px;"><div class="planet-label">Mercury<span>88 Days</span></div><div class="line-dot"></div><div class="ball mercury"></div></div>
           </div>
-          <div style="text-align:center; color:#ccc; font-size:11px; margin-top:5px;">Tap a Planet in Learn Space to discover its secrets</div>
-          <div style="text-align:center; color:#FFD700; font-size:11px;">Made in Osogbo, Nigeria — For The Whole World</div>
+          <div style="text-align:center; color:#FFD700; font-size:11px;">Made in Osogbo, Nigeria - For The Whole World</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -164,10 +131,7 @@ def T(key):
             st.warning(T("learn_lock"))
         st.info(T("guest_info"))
         st.stop()
-
-
-
-
+# ================= END PART 1 =================
 
 
 # ================= PART 2: REAL ACCOUNT + DASHBOARD =================
