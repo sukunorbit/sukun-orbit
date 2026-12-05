@@ -1,6 +1,66 @@
+import streamlit as st
+import math
+
+st.set_page_config(page_title="SUKUN ORBIT", page_icon="🪐", layout="centered")
+
+# ===== CREATE ALL MEMORY FIRST - THIS FIXES YOUR ERROR =====
+if "user" not in st.session_state:
+    st.session_state.user = None
+if "is_guest" not in st.session_state:
+    st.session_state.is_guest = False
+if "auth_mode" not in st.session_state:
+    st.session_state.auth_mode = "landing"
+if "page" not in st.session_state:
+    st.session_state.page = "Home"
+if "country" not in st.session_state:
+    st.session_state.country = "Nigeria"
+if "language" not in st.session_state:
+    st.session_state.language = "English"
+if "pro" not in st.session_state:
+    st.session_state.pro = False
+if "free_measures_left" not in st.session_state:
+    st.session_state.free_measures_left = 1
+if "measure_points" not in st.session_state:
+    st.session_state.measure_points = []
+if "current_lat" not in st.session_state:
+    st.session_state.current_lat = 7.77
+if "current_lon" not in st.session_state:
+    st.session_state.current_lon = 4.56
+if "user_email" not in st.session_state:
+    st.session_state.user_email = ""
+if "users_db" not in st.session_state:
+    st.session_state.users_db = {}
+
+COUNTRY_LANG = {"Nigeria": "English", "Ghana": "English", "Kenya": "English", "USA": "English", "UK": "English", "India": "English", "Pakistan": "Urdu", "Bangladesh": "Bengali", "France": "French", "Spain": "Spanish", "Brazil": "Portuguese"}
+LANGUAGES = ["English", "Yoruba", "Hausa", "Igbo", "French", "Spanish", "Urdu", "Bengali", "Portuguese"]
+
+def T(key):
+    texts = {
+        "welcome": "Welcome to SUKUN ORBIT",
+        "sub": "Track the Space Station. Explore Your World.",
+        "signup": "SIGN UP",
+        "login": "LOGIN",
+        "guest": "Continue as Guest",
+        "learn": "Learn Space",
+        "learn_lock": "Sign up to unlock Learn Space",
+        "guest_info": "Guest can try Measure Land 1 time free."
+    }
+    return texts.get(key, key)
+
+# ================= PART 0 END - PART 1 STARTS AFTER THIS =================
+
+
+
+
+
+
+
+
+
+
+
+
 # ================= PART 1: LANDING - LIKE NASA IMAGE =================
-if st.session_state.user is None and not st.session_state.is_guest:
-    if st.session_state.auth_mode == "landing":
         c1, c2 = st.columns(2)
         with c1:
             new_country = st.selectbox("Your Country", list(COUNTRY_LANG.keys()), index=list(COUNTRY_LANG.keys()).index(st.session_state.country))
