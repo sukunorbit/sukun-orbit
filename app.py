@@ -1,35 +1,4 @@
-import streamlit as st
-
-st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️", layout="wide")
-
-if "user" not in st.session_state: st.session_state.user = None
-if "is_guest" not in st.session_state: st.session_state.is_guest = False
-if "auth_mode" not in st.session_state: st.session_state.auth_mode = "landing"
-if "country" not in st.session_state: st.session_state.country = "Nigeria"
-if "language" not in st.session_state: st.session_state.language = "English"
-if "page" not in st.session_state: st.session_state.page = "Home"
-
-COUNTRY_LANG = {
-    "Nigeria": "English", "Ghana": "English", "Kenya": "Swahili",
-    "Tanzania": "Swahili", "South Africa": "English", "Egypt": "Arabic",
-    "Senegal": "French", "Cameroon": "French", "Ivory Coast": "French",
-    "Brazil": "Portuguese", "Angola": "Portuguese", "Mexico": "Spanish",
-    "Spain": "Spanish", "Saudi Arabia": "Arabic", "India": "English",
-    "China": "Chinese", "USA": "English", "UK": "English",
-    "France": "French", "Germany": "English",
-}
-LANGUAGES = ["English","Yoruba","Hausa","Igbo","Pidgin","French","Arabic","Spanish","Portuguese","Swahili","Hindi","Chinese"]
-
-TEXTS = {
-    "English": {"welcome":"Welcome to SUKUN ORBIT","sub":"Track the Space Station. Explore Your World. Discover Places You Never Knew.","signup":"SIGN UP - Create Account","login":"LOGIN","guest":"Continue as Guest","learn":"LEARN SPACE - Tap a Planet","learn_lock":"To learn about space, please create a FREE account first. It takes 30 seconds.","guest_info":"Guest = You can look around, but you CANNOT use Map, Save, or Directions. Sign Up is FREE."},
-    "Yoruba": {"welcome":"Kaabo si SUKUN ORBIT","sub":"Tọpinpin Ibusọ̀ Ọkọ̀ Ofurufu. Ṣawari Ayé Rẹ.","signup":"FORUKỌSILẸ - Ṣẹda Account","login":"WOLE","guest":"Tẹsiwaju bi Alejo","learn":"KỌ ẸKỌ NIPA OFURUFU","learn_lock":"Lati kọ nipa ofurufu, jọwọ ṣẹda account ọfẹ.","guest_info":"Alejo = O le wo, ṣugbọn o KO le lo Maapu. Forukọsilẹ jẹ ỌFẸ."},
-    "Pidgin": {"welcome":"Welcome to SUKUN ORBIT","sub":"Follow Space Station. Explore Your World.","signup":"SIGN UP - Create Account","login":"LOGIN","guest":"Continue as Guest","learn":"LEARN SPACE","learn_lock":"To learn about space, abeg create FREE account first.","guest_info":"Guest = You fit look, but you NO fit use Map. Sign Up na FREE."},
-}
-def T(key):
-    lang = st.session_state.language
-    d = TEXTS.get(lang, TEXTS["English"])
-    return d.get(key, TEXTS["English"].get(key,""))
-
+# ================= PART 1: LANDING - LIKE NASA IMAGE =================
 if st.session_state.user is None and not st.session_state.is_guest:
     if st.session_state.auth_mode == "landing":
         c1, c2 = st.columns(2)
@@ -47,29 +16,70 @@ if st.session_state.user is None and not st.session_state.is_guest:
 
         st.markdown("""
         <style>
-        .space { text-align:center; background: #050A1A; padding: 20px 5px 10px 5px; border-radius: 20px; overflow:hidden; }
-        .sun { width: 64px; height: 64px; background: radial-gradient(circle, #FFD700, #FF8C00); border-radius: 50%; margin: 0 auto; box-shadow: 0 0 40px #FFD700; }
-        .sun-label { color:#FFD700; font-weight:bold; font-size:12px; }
-        .orbit { border: 1px dashed #3A5A8A; border-radius: 50%; position: relative; margin: 0 auto; }
-        .planet { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:9px; font-weight:bold; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .nasa-box { background: #02020F; border-radius: 20px; padding: 15px 10px; position: relative; overflow: hidden; border: 1px solid #1A2A55; }
+        .nasa-title { text-align:center; color:white; font-size:34px; font-weight:800; letter-spacing:1px; }
+        .nasa-sub { text-align:center; color:#A9C1FF; font-size:13px; margin-bottom:10px; }
+        .solar { position: relative; height: 640px; }
+        .sun-big { position:absolute; left:-110px; bottom:-90px; width:320px; height:320px; border-radius:50%; background: radial-gradient(circle at 60% 40%, #FFEA00 0%, #FF9500 30%, #FF4D00 60%, #FF2200 100%); box-shadow: 0 0 80px #FF6A00, 0 0 150px #FFAA00; }
+        .sun-glow { position:absolute; left:-80px; bottom:-40px; width:260px; height:260px; border-radius:50%; background: radial-gradient(circle, rgba(255,180,0,0.5), transparent 70%); }
+        .orbit-line { position:absolute; border:1px solid rgba(255,255,255,0.18); border-radius:50%; left:50%; transform:translateX(-50%); }
+        .planet-row { position:absolute; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:12px; }
+        .planet-label { color:#FFD700; font-size:13px; font-weight:700; line-height:1.1; text-align:right; width:90px; }
+        .planet-label span { color:white; font-weight:400; font-size:12px; display:block; }
+        .line-dot { width:38px; height:1px; background:white; position:relative; }
+        .line-dot:after { content:''; position:absolute; right:-4px; top:-3px; width:7px; height:7px; background:white; border-radius:50%; }
+        .ball { border-radius:50%; box-shadow: inset -8px -8px 15px rgba(0,0,0,0.5), 0 0 15px rgba(255,255,255,0.2); }
+        .mercury { width:38px; height:38px; background: radial-gradient(circle at 30% 30%, #D9D9D9, #8A8A8A 50%, #4A4A4A); }
+        .venus { width:50px; height:50px; background: radial-gradient(circle at 30% 30%, #FFE9A8, #E8B85A 50%, #B87A00); }
+        .earth { width:56px; height:56px; background: radial-gradient(circle at 30% 30%, #7ED0FF, #2E86FF 40%, #1A5A00 60%, #2E86FF); }
+        .mars { width:50px; height:50px; background: radial-gradient(circle at 30% 30%, #FF9A6A, #D63A00 60%, #8A1A00); }
+        .jupiter { width:78px; height:78px; background: repeating-linear-gradient(180deg, #F5D5A0 0 8px, #E8A87A 8px 14px, #FFF3D0 14px 20px, #C87A3A 20px 26px); }
+        .saturn-wrap { position:relative; width:78px; height:78px; display:flex; align-items:center; justify-content:center; }
+        .saturn { width:62px; height:62px; background: radial-gradient(circle at 30% 30%, #FFF0B0, #E8C97A 60%, #A87A00); }
+        .saturn-ring { position:absolute; width:92px; height:22px; border:3px solid #E8D9A0; border-radius:50%; transform: rotate(-18deg); }
+        .uranus-wrap { position:relative; width:68px; height:68px; display:flex; align-items:center; justify-content:center; }
+        .uranus { width:56px; height:56px; background: radial-gradient(circle at 30% 30%, #B0F0FF, #4AD0E8 60%, #1A8AB0); }
+        .uranus-ring { position:absolute; width:78px; height:16px; border:2px solid rgba(255,255,255,0.6); border-radius:50%; transform: rotate(-12deg); }
+        .neptune { width:62px; height:62px; background: radial-gradient(circle at 30% 30%, #6A9DFF, #1A3AD0 60%, #0A1A80); }
+        .belt { position:absolute; right:5px; top:52%; font-size:10px; color:#888; transform:rotate(15deg); }
         </style>
-        <div class="space">
-          <div style="color:white; font-size:34px; font-weight:800;">SUKUN ORBIT</div>
-          <div style="color:#A9C1FF; font-size:14px;">Track the Space Station. Explore Your World.</div>
-          <div style="position:relative; height:340px; margin-top:10px;">
-            <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);">
-              <div class="sun"></div><div class="sun-label">SUN</div>
+        <div class="nasa-box">
+          <div class="nasa-title">SUKUN ORBIT</div>
+          <div class="nasa-sub">Track the Space Station. Explore Your World. Discover Places You Never Knew.</div>
+          <div class="solar">
+            <div class="sun-glow"></div><div class="sun-big"></div>
+            <div class="orbit-line" style="width:300px; height:300px; top:120px;"></div>
+            <div class="orbit-line" style="width:420px; height:420px; top:60px;"></div>
+            <div class="orbit-line" style="width:540px; height:540px; top:0px;"></div>
+            <div class="belt">✦ ASTEROID BELT ✦</div>
+
+            <div class="planet-row" style="top:8px;">
+              <div class="planet-label">Neptune<span>164.8 Years</span></div><div class="line-dot"></div><div class="ball neptune"></div>
             </div>
-            <div class="orbit" style="width:110px; height:110px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); animation: spin 6s linear infinite;"><div class="planet" style="width:16px; height:16px; background:#9C8E84; top:-8px; left:50%;">Mercury</div></div>
-            <div class="orbit" style="width:150px; height:150px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); animation: spin 10s linear infinite;"><div class="planet" style="width:20px; height:20px; background:#E6B800; top:-10px; left:50%;">Venus</div></div>
-            <div class="orbit" style="width:190px; height:190px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); animation: spin 14s linear infinite;"><div class="planet" style="width:22px; height:22px; background:#2E86FF; top:-11px; left:50%;">Earth</div></div>
-            <div class="orbit" style="width:230px; height:230px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); animation: spin 18s linear infinite;"><div class="planet" style="width:18px; height:18px; background:#FF5A2A; top:-9px; left:50%;">Mars</div></div>
-            <div class="orbit" style="width:280px; height:280px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); animation: spin 26s linear infinite;"><div class="planet" style="width:34px; height:34px; background:#D4A373; top:-17px; left:50%;">Jupiter</div></div>
-            <div class="orbit" style="width:320px; height:320px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); animation: spin 34s linear infinite;"><div class="planet" style="width:28px; height:28px; background:#E8C97A; top:-14px; left:50%; border:2px solid #fff;">Saturn</div></div>
+            <div class="planet-row" style="top:82px;">
+              <div class="planet-label">Uranus<span>84 Years</span></div><div class="line-dot"></div><div class="uranus-wrap"><div class="uranus-ring"></div><div class="ball uranus"></div></div>
+            </div>
+            <div class="planet-row" style="top:156px;">
+              <div class="planet-label">Saturn<span>29.45 Years</span></div><div class="line-dot"></div><div class="saturn-wrap"><div class="saturn-ring"></div><div class="ball saturn"></div></div>
+            </div>
+            <div class="planet-row" style="top:240px;">
+              <div class="planet-label">Jupiter<span>11.86 Years</span></div><div class="line-dot"></div><div class="ball jupiter"></div>
+            </div>
+            <div class="planet-row" style="top:330px;">
+              <div class="planet-label">Mars<span>687 Days</span></div><div class="line-dot"></div><div class="ball mars"></div>
+            </div>
+            <div class="planet-row" style="top:396px;">
+              <div class="planet-label">Earth<span>365 Days</span></div><div class="line-dot"></div><div class="ball earth"></div>
+            </div>
+            <div class="planet-row" style="top:468px;">
+              <div class="planet-label">Venus<span>225 Days</span></div><div class="line-dot"></div><div class="ball venus"></div>
+            </div>
+            <div class="planet-row" style="top:532px;">
+              <div class="planet-label">Mercury<span>88 Days</span></div><div class="line-dot"></div><div class="ball mercury"></div>
+            </div>
           </div>
-          <div style="color:#ccc; font-size:12px; margin-top:5px;">Uranus & Neptune are far away — You will see them fully after you Sign Up in Learn Space</div>
-          <div style="color:#FFD700; font-size:12px;">Made in Osogbo, Nigeria — For The Whole World</div>
+          <div style="text-align:center; color:#ccc; font-size:11px; margin-top:5px;">Tap a Planet in Learn Space to discover its secrets</div>
+          <div style="text-align:center; color:#FFD700; font-size:11px;">Made in Osogbo, Nigeria — For The Whole World</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -95,57 +105,6 @@ if st.session_state.user is None and not st.session_state.is_guest:
         st.info(T("guest_info"))
         st.stop()
 
-    if st.session_state.auth_mode == "signup":
-        st.title(T("signup"))
-        if st.button("Back"):
-            st.session_state.auth_mode = "landing"
-            st.rerun()
-        st.info("PART 2 coming next: Here we will add Gmail Code verification. For now in Part 1, just type your name to test.")
-        name = st.text_input("Full Name")
-        if st.button("Create Account (Test Mode - Part 1)", type="primary"):
-            if name:
-                st.session_state.user = name
-                st.session_state.auth_mode = "landing"
-                st.rerun()
-            else:
-                st.warning("Please type your name.")
-        st.stop()
-
-    if st.session_state.auth_mode == "login":
-        st.title(T("login"))
-        if st.button("Back"):
-            st.session_state.auth_mode = "landing"
-            st.rerun()
-        st.info("PART 2 coming next: Real login with Gmail + Code. For now, type any name to test.")
-        name = st.text_input("Your Name")
-        if st.button("Login (Test Mode - Part 1)", type="primary"):
-            if name:
-                st.session_state.user = name
-                st.session_state.auth_mode = "landing"
-                st.rerun()
-        st.stop()
-
-if st.session_state.is_guest:
-    st.warning("GUEST MODE - Look only. Sign Up FREE to unlock Map, Save, Directions and Learn Space.")
-    if st.button("Sign Up FREE To Unlock"):
-        st.session_state.is_guest = False
-        st.session_state.auth_mode = "signup"
-        st.rerun()
-else:
-    st.write("Hello, " + str(st.session_state.user) + " | Country: " + st.session_state.country + " | Language: " + st.session_state.language)
-
-st.header("Home - Part 1 Works!")
-st.write("If you see Sun + Planets moving on first page, Part 1 is SUCCESS.")
-st.write("Next: Part 2 = Gmail Code + Real Account + Dashboard")
-st.write("Next: Part 3 = Real Map + Your Exact GPS + Save + Measure")
-st.write("Next: Part 4 = Discover + School Near Me + Learn Space + ISS Tracker + Debris Tracker")
-st.write("Next: Part 5 = All 195 Countries + PRO + Share on WhatsApp + Final Look")
-
-if st.button("Logout"):
-    st.session_state.user = None
-    st.session_state.is_guest = False
-    st.session_state.auth_mode = "landing"
-    st.rerun()
 
 
 
