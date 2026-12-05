@@ -136,132 +136,145 @@ if st.session_state.user is None and not st.session_state.is_guest:
 
 # ================= PART 2: REAL ACCOUNT + DASHBOARD =================
 # This replaces the Test Mode in Part 1 with real Signup/Login using Gmail Code
+ 
+import streamlit as st
+import random
+import smtplib
+import time
+from email.mime.text import MIMEText
 
-if "users_db" not in st.session_state:
-    st.session_state.users_db = {}  # {email: {"name":..., "password":..., "pro": False, "free_measures": 1}}
+st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️", layout="centered")
+
+# ---------- EMAIL FUNCTION (REAL) ----------
+def send_code_email(to_email, code):
+    try:
+        user = st.secrets["EMAIL_USER"]
+        password = st.secrets["EMAIL_PASS"]
+        msg = MIMEText(f"Your SUKUN ORBIT verification code is: {code}\n\nDo not share this code with anyone. It expires in 10 minutes.")
+        msg["Subject"] = "Your SUKUN ORBIT Verification Code"
+        msg["From"] = user
+        msg["To"] = to_email
+        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+            server.starttls()
+            server.login(user, password)
+            server.send_message(msg)
+        return True
+    except Exception as e:
+        st.error(f"Email failed: {e}")
+        return False
+
+# ---------- SESSION ----------
+if "users" not in st.session_state:
+    st.session_state.users = {}  # {email: {"name":..., "password":...}}
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = None
 if "pending_code" not in st.session_state:
     st.session_state.pending_code = None
 if "pending_email" not in st.session_state:
     st.session_state.pending_email = None
-if "pro" not in st.session_state:
-    st.session_state.pro = False
-if "free_measures_left" not in st.session_state:
-    st.session_state.free_measures_left = 1
+if "pending_name" not in st.session_state:
+    st.session_state.pending_name = ""
+if "pending_password" not in st.session_state:
+    st.session_state.pending_password = ""
+if "pending_mode" not in st.session_state:
+    st.session_state.pending_mode = "signup"
 
-# --- If user is on signup/login screens, we handle it here ---
-# We override Part 1 test screens by checking auth_mode again
-# Note: Part 1 already handled landing, we now handle real auth below
+# ---------- LOGGED IN SCREEN ----------
+if st.session_state.logged_in:
+    email = st.session_state.logged_in
+    name = st.session_state.users.get(email, {}).get("name", "User")
+    st.success(f"Welcome back, {name}! 🛰️")
+    st.title("SUKUN ORBIT - Dashboard")
+    st.write(f"Logged in as: **{email}**")
+    st.write("Your SUKUN ORBIT account is working. You can add your features here.")
+    if st.button("Log Out", use_container_width=True):
+        st.session_state.logged_in = None
+        st.rerun()
+    st.stop()
 
-if st.session_state.user is None and not st.session_state.is_guest:
-    if st.session_state.auth_mode == "signup":
-        st.title("SIGN UP - Create Account")
-        if st.button("Back"):
-            st.session_state.auth_mode = "landing"
-            st.session_state.pending_code = None
-            st.rerun()
-        st.info("Step 1: Type your Name + Gmail. We will send you a 6-digit code. For now in testing, the code will show on screen so you can test without email setup.")
-        name_in = st.text_input("Full Name", key="su_name")
-        email_in = st.text_input("Gmail / Email", key="su_email").lower().strip()
-        if st.button("Send Me Code", type="primary"):
-            if not name_in or not email_in or "@" not in email_in:
-                st.warning("Please type your Name and correct Gmail.")
-            else:
-                import random
-                code = str(random.randint(100000, 999999))
-                st.session_state.pending_code = code
-                st.session_state.pending_email = email_in
-                st.session_state.temp_name = name_in
-                st.success(f"Code sent to {email_in} (TEST MODE - Your code is: {code})")
-                st.rerun()
-        if st.session_state.pending_code:
-            st.write("---")
-            st.write(f"Enter code sent to {st.session_state.pending_email}")
-            code_in = st.text_input("6-Digit Code", key="su_code")
-            if st.button("Verify Code & Create Account", type="primary"):
-                if code_in == st.session_state.pending_code:
-                    email = st.session_state.pending_email
-                    st.session_state.users_db[email] = {"name": st.session_state.temp_name, "pro": False, "free_measures": 1}
-                    st.session_state.user = st.session_state.temp_name
-                    st.session_state.user_email = email
-                    st.session_state.pro = False
-                    st.session_state.free_measures_left = 1
-                    st.session_state.pending_code = None
-                    st.session_state.auth_mode = "landing"
-                    st.success("Account Created! Welcome to SUKUN ORBIT!")
-                    st.rerun()
-                else:
-                    st.error("Wrong code. Try again.")
-        st.stop()
+# ---------- LOGIN / SIGNUP SCREEN ----------
+st.title("🛰️ SUKUN ORBIT")
+st.caption("Welcome to the future. Sign up or log in to continue.")
 
-    if st.session_state.auth_mode == "login":
-        st.title("LOGIN")
-        if st.button("Back"):
-            st.session_state.auth_mode = "landing"
-            st.session_state.pending_code = None
-            st.rerun()
-        st.info("Type your Gmail. We will send you a login code.")
-        email_in = st.text_input("Your Gmail / Email", key="li_email").lower().strip()
-        if st.button("Send Login Code", type="primary"):
-            if email_in in st.session_state.users_db:
-                import random
-                code = str(random.randint(100000, 999999))
-                st.session_state.pending_code = code
-                st.session_state.pending_email = email_in
-                st.success(f"Code sent (TEST MODE - Your code is: {code})")
-                st.rerun()
-            else:
-                st.error("No account with this Gmail. Please Sign Up first.")
-        if st.session_state.pending_code:
-            st.write("---")
-            code_in = st.text_input("6-Digit Code", key="li_code")
-            if st.button("Verify & Login", type="primary"):
-                if code_in == st.session_state.pending_code:
-                    email = st.session_state.pending_email
-                    user_data = st.session_state.users_db[email]
-                    st.session_state.user = user_data["name"]
-                    st.session_state.user_email = email
-                    st.session_state.pro = user_data.get("pro", False)
-                    st.session_state.free_measures_left = user_data.get("free_measures", 1)
-                    st.session_state.pending_code = None
-                    st.session_state.auth_mode = "landing"
-                    st.success(f"Welcome back, {user_data['name']}!")
-                    st.rerun()
-                else:
-                    st.error("Wrong code.")
-        st.stop()
+tab1, tab2 = st.tabs(["Sign Up", "Log In"])
 
-# --- DASHBOARD for logged-in user (shows after login) ---
-if st.session_state.user is not None and not st.session_state.is_guest:
-    st.markdown("---")
-    st.markdown(f"### 👋 Hello, {st.session_state.user}")
-    col_p1, col_p2, col_p3 = st.columns(3)
-    with col_p1:
-        st.metric("Country", st.session_state.country)
-    with col_p2:
-        st.metric("Language", st.session_state.language)
-    with col_p3:
-        if st.session_state.pro:
-            st.success("⭐ PRO ACTIVE")
+# ===== SIGN UP =====
+with tab1:
+    st.subheader("Create Account")
+    name_in = st.text_input("Full Name", key="su_name")
+    email_in = st.text_input("Email Address", key="su_email").strip().lower()
+    pass_in = st.text_input("Create Password", type="password", key="su_pass")
+
+    if st.button("Send Verification Code", key="su_send", use_container_width=True):
+        if not name_in or not email_in or not pass_in:
+            st.warning("Please fill name, email and password.")
+        elif email_in in st.session_state.users:
+            st.warning("This email already has an account. Please Log In.")
         else:
-            st.info("FREE Plan")
-            if st.button("Go PRO - ₦1,500"):
-                st.info("PRO coming in Part 5. For now, you are on FREE plan.")
-    st.write("**What do you want to do today?**")
-    d1, d2, d3, d4 = st.columns(4)
-    with d1:
-        if st.button("📍 Measure Land\n(Part 3)", use_container_width=True):
-            st.session_state.page = "Measure"
-    with d2:
-        if st.button("🌍 Learn Space\n(Part 4)", use_container_width=True):
-            st.session_state.page = "Learn"
-    with d3:
-        if st.button("🛰️ Track ISS\n(Part 4)", use_container_width=True):
-            st.session_state.page = "ISS"
-    with d4:
-        if st.button("🔍 Discover\n(Part 4)", use_container_width=True):
-            st.session_state.page = "Discover"
-    st.caption("Part 3 and Part 4 buttons are ready. They will work fully when we paste Part 3 and Part 4 next.")
-    st.markdown("---")
+            code = str(random.randint(100000, 999999))
+            if send_code_email(email_in, code):
+                st.session_state.pending_code = code
+                st.session_state.pending_email = email_in
+                st.session_state.pending_name = name_in
+                st.session_state.pending_password = pass_in
+                st.session_state.pending_mode = "signup"
+                st.success(f"Code sent to {email_in}. Check inbox / Spam.")
+                st.rerun()
+
+    # Show verification box only after code is sent for signup
+    if st.session_state.pending_code and st.session_state.pending_mode == "signup":
+        st.divider()
+        st.write(f"Enter the 6-digit code sent to **{st.session_state.pending_email}**")
+        code_in = st.text_input("Verification Code", key="su_code", max_chars=6)
+        if st.button("Verify & Create Account", key="su_verify", use_container_width=True):
+            if code_in.strip() == str(st.session_state.pending_code):
+                st.session_state.users[st.session_state.pending_email] = {
+                    "name": st.session_state.pending_name,
+                    "password": st.session_state.pending_password
+                }
+                st.session_state.logged_in = st.session_state.pending_email
+                st.session_state.pending_code = None
+                st.success("Account created! Welcome to SUKUN ORBIT 🎉")
+                time.sleep(1)
+                st.rerun()
+            else:
+                st.error("Wrong code. Try again.")
+
+# ===== LOG IN =====
+with tab2:
+    st.subheader("Welcome Back")
+    email_in2 = st.text_input("Email Address", key="li_email").strip().lower()
+    pass_in2 = st.text_input("Password", type="password", key="li_pass")
+
+    if st.button("Send Login Code", key="li_send", use_container_width=True):
+        if not email_in2 or not pass_in2:
+            st.warning("Please enter email and password.")
+        elif email_in2 not in st.session_state.users:
+            st.warning("No account for this email. Please Sign Up first.")
+        elif st.session_state.users[email_in2]["password"] != pass_in2:
+            st.error("Wrong password.")
+        else:
+            code = str(random.randint(100000, 999999))
+            if send_code_email(email_in2, code):
+                st.session_state.pending_code = code
+                st.session_state.pending_email = email_in2
+                st.session_state.pending_mode = "login"
+                st.success(f"Login code sent to {email_in2}. Check inbox / Spam.")
+                st.rerun()
+
+    if st.session_state.pending_code and st.session_state.pending_mode == "login":
+        st.divider()
+        st.write(f"Enter the 6-digit code sent to **{st.session_state.pending_email}**")
+        code_in2 = st.text_input("Login Code", key="li_code", max_chars=6)
+        if st.button("Verify & Log In", key="li_verify", use_container_width=True):
+            if code_in2.strip() == str(st.session_state.pending_code):
+                st.session_state.logged_in = st.session_state.pending_email
+                st.session_state.pending_code = None
+                st.success("Logged in!")
+                time.sleep(1)
+                st.rerun()
+            else:
+                st.error("Wrong code. Try again.")
 # ================= END PART 2 =================
 
 
