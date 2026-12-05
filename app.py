@@ -136,8 +136,7 @@ if st.session_state.user is None and not st.session_state.is_guest:
 
 # ================= PART 2: REAL ACCOUNT + DASHBOARD =================
 # This replaces the Test Mode in Part 1 with real Signup/Login using Gmail Code
- 
-import streamlit as st
+ import streamlit as st
 import random
 import smtplib
 import time
@@ -145,7 +144,7 @@ from email.mime.text import MIMEText
 
 st.set_page_config(page_title="SUKUN ORBIT", page_icon="🛰️", layout="centered")
 
-# ---------- EMAIL FUNCTION (REAL) ----------
+# ---------- EMAIL FUNCTION (REAL - PORT 465) ----------
 def send_code_email(to_email, code):
     try:
         user = st.secrets["EMAIL_USER"]
@@ -154,8 +153,7 @@ def send_code_email(to_email, code):
         msg["Subject"] = "Your SUKUN ORBIT Verification Code"
         msg["From"] = user
         msg["To"] = to_email
-        with smtplib.SMTP("smtp.gmail.com", 587) as server:
-            server.starttls()
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             server.login(user, password)
             server.send_message(msg)
         return True
@@ -165,7 +163,7 @@ def send_code_email(to_email, code):
 
 # ---------- SESSION ----------
 if "users" not in st.session_state:
-    st.session_state.users = {}  # {email: {"name":..., "password":...}}
+    st.session_state.users = {}
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = None
 if "pending_code" not in st.session_state:
@@ -221,7 +219,6 @@ with tab1:
                 st.success(f"Code sent to {email_in}. Check inbox / Spam.")
                 st.rerun()
 
-    # Show verification box only after code is sent for signup
     if st.session_state.pending_code and st.session_state.pending_mode == "signup":
         st.divider()
         st.write(f"Enter the 6-digit code sent to **{st.session_state.pending_email}**")
@@ -275,6 +272,9 @@ with tab2:
                 st.rerun()
             else:
                 st.error("Wrong code. Try again.")
+ 
+
+            
 # ================= END PART 2 =================
 
 
