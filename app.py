@@ -21,10 +21,10 @@ with tab2:
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <div style="margin-bottom:10px; display:flex; gap:8px;">
-      <input id="search" placeholder="Search any place..." style="flex:1; padding:12px; border-radius:10px; border:1px solid #ccc;">
+      <input id="search" placeholder="Search any place..." style="flex:1; padding:12px; border-radius:10px; border:1px solid #ccc; color:black;">
       <button onclick="doSearch()" style="padding:12px 16px; border-radius:10px; background:#FFD700; border:none; font-weight:bold;">Search</button>
     </div>
-    <div id="map" style="height:520px; border-radius:12px;"></div>
+    <div id="map" style="height:520px; border-radius:12px; background:#eee;"></div>
     <div style="margin-top:10px; text-align:center;">
       <button onclick="zoomIn()" style="padding:10px 16px; border-radius:8px; border:1px solid #ccc; background:white;">+ Zoom In</button>
       <button onclick="zoomOut()" style="padding:10px 16px; border-radius:8px; border:1px solid #ccc; background:white;">- Zoom Out</button>
@@ -33,17 +33,26 @@ with tab2:
     <script>
     var map = L.map('map', {zoomControl: true, scrollWheelZoom: true}).setView([7.77, 4.56], 12);
 
-    // Street - clean, all names show
-    var street = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20, maxNativeZoom: 19, attribution: 'Carto'
+    // STREET - OpenStreetMap, free, no key, shows all names
+    var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: 'OpenStreetMap'
     }).addTo(map);
 
-    // Hybrid - satellite photo + streets + names in ONE layer, like Google Maps
+    // HYBRID - Google Satellite + Names in one layer, free, no key
     var hybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-      maxZoom: 20, maxNativeZoom: 20, attribution: 'Google'
+      maxZoom: 20, attribution: 'Google'
     });
 
-    L.control.layers({"Street - Clear Names": street, "Hybrid - Satellite + Names": hybrid}).addTo(map);
+    // SATELLITE ONLY - Esri, free, no key
+    var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, attribution: 'Esri'
+    });
+
+    L.control.layers({
+      "Street - Clear Names": street,
+      "Hybrid - Satellite + Names": hybrid,
+      "Satellite Only": satellite
+    }).addTo(map);
 
     function zoomIn(){ map.zoomIn(); }
     function zoomOut(){ map.zoomOut(); }
@@ -64,7 +73,7 @@ with tab2:
           if(d[0]){
             map.flyTo([parseFloat(d[0].lat), parseFloat(d[0].lon)], 15, {duration: 1.2});
             L.marker([d[0].lat, d[0].lon]).addTo(map).bindPopup(d[0].display_name).openPopup();
-          } else { alert('Place not found'); }
+          } else { alert('Place not found. Try a town or city name like Osogbo, Ibadan, Lagos.'); }
         });
     }
     document.getElementById('search').addEventListener('change', doSearch);
